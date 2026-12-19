@@ -15,6 +15,8 @@ import {
   ShieldCheck,
   MapPin,
   Clock,
+  X,
+  Expand,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteContent } from "@/data/content";
@@ -40,6 +42,7 @@ interface VastuPaintingItem {
   picEn: string;
   benefitHi: string;
   benefitEn: string;
+  image: string;
 }
 
 const directionZones: DirectionZone[] = [
@@ -121,6 +124,7 @@ const vastuPaintings: VastuPaintingItem[] = [
       "आत्मविश्वास, आरोग्य, मान-सम्मान और नई शुरुआत के लिए शुभ माना जाता है।",
     benefitEn:
       "Traditionally associated with vitality, confidence, and fresh beginnings.",
+    image: "/images/vastu/rising-sun.jpg",
   },
   {
     dirHi: "उत्तर दिशा (North)",
@@ -131,6 +135,7 @@ const vastuPaintings: VastuPaintingItem[] = [
       "आर्थिक प्रवाह, व्यापारिक अवसर और मानसिक शीतलता से जोड़ा जाता है।",
     benefitEn:
       "Often linked with financial flow, opportunities, and calm focus.",
+    image: "/images/vastu/waterfall-kuber.jpg",
   },
   {
     dirHi: "दक्षिण दिशा (South)",
@@ -141,6 +146,7 @@ const vastuPaintings: VastuPaintingItem[] = [
       "करियर में गति, प्रगति और यश-कीर्ति के लिए उपयुक्त माना जाता है।",
     benefitEn:
       "Commonly chosen to symbolize momentum, growth, and recognition.",
+    image: "/images/vastu/seven-horses.jpg",
   },
   {
     dirHi: "दक्षिण-पश्चिम (South-West)",
@@ -150,6 +156,7 @@ const vastuPaintings: VastuPaintingItem[] = [
     benefitHi:
       "रिश्तों में स्थिरता, भरोसा और परिवार के आपसी बंधन को मजबूत करता है।",
     benefitEn: "Supports stability, trust, and strong family bonds.",
+    image: "/images/vastu/family-mountains.jpg",
   },
   {
     dirHi: "उत्तर-पूर्व (North-East)",
@@ -160,6 +167,7 @@ const vastuPaintings: VastuPaintingItem[] = [
       "एकाग्रता, पढ़ाई, स्पष्ट निर्णय और आध्यात्मिक शांति के लिए अच्छा माना जाता है।",
     benefitEn:
       "Favored for focus, learning, clarity, and spiritual peace.",
+    image: "/images/vastu/saraswati-mandir.jpg",
   },
   {
     dirHi: "बेडरूम (Bedroom)",
@@ -170,6 +178,7 @@ const vastuPaintings: VastuPaintingItem[] = [
       "दाम्पत्य जीवन में प्रेम, सामंजस्य और मधुरता बनाए रखने में सहायक।",
     benefitEn:
       "Associated with harmony, affection, and mutual understanding.",
+    image: "/images/vastu/radha-krishna.jpg",
   },
 ];
 
@@ -223,6 +232,8 @@ export default function VastuPage() {
   const t = siteContent[lang];
 
   const [selectedZoneIdx, setSelectedZoneIdx] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [hiddenArt, setHiddenArt] = useState<Record<string, boolean>>({});
   const [yantraImgSrc, setYantraImgSrc] = useState(
     "/images/vastu/vastu-yantra.jpg"
   );
@@ -448,7 +459,7 @@ export default function VastuPage() {
           </div>
         </section>
 
-        {/* VASTU PAINTINGS & DIRECTIONS GUIDE */}
+        {/* VASTU PAINTINGS & DIRECTIONS GUIDE (WITH UNCROPPED THUMBNAILS + LIGHTBOX) */}
         <section className="space-y-5">
           <div>
             <span className="text-[11px] font-bold uppercase text-amber-800">
@@ -466,23 +477,66 @@ export default function VastuPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {vastuPaintings.map((item) => (
-              <div
-                key={item.picEn}
-                className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] p-5 shadow-sm hover:shadow-lg transition space-y-2"
-              >
-                <span className="inline-block text-[10px] font-extrabold bg-[#6E0D12] text-amber-200 px-3 py-0.5 rounded-full">
-                  {lang === "hi" ? item.dirHi : item.dirEn}
-                </span>
-                <h3 className="text-base font-extrabold text-[#6E0D12]">
-                  {lang === "hi" ? item.picHi : item.picEn}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
-                  {lang === "hi" ? item.benefitHi : item.benefitEn}
-                </p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {vastuPaintings.map((item, idx) => {
+              const showImage = !hiddenArt[item.image];
+              return (
+                <div
+                  key={item.picEn}
+                  className="group relative rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-amber-200/30 to-transparent z-20"
+                  />
+
+                  <div>
+                    {showImage && (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIdx(idx)}
+                        className="relative w-full aspect-[16/10] bg-[#2B0204] overflow-hidden border-b border-amber-300/80 block cursor-pointer"
+                      >
+                        <img
+                          src={item.image}
+                          alt=""
+                          aria-hidden="true"
+                          onError={() =>
+                            setHiddenArt((prev) => ({ ...prev, [item.image]: true }))
+                          }
+                          className="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-40"
+                        />
+                        <img
+                          src={item.image}
+                          alt={lang === "hi" ? item.picHi : item.picEn}
+                          loading="lazy"
+                          onError={() =>
+                            setHiddenArt((prev) => ({ ...prev, [item.image]: true }))
+                          }
+                          className="relative z-10 w-full h-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute bottom-2 right-2 z-20 inline-flex items-center gap-1 bg-black/75 text-amber-200 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-400/60">
+                          <Expand className="w-3 h-3" />
+                          {lang === "hi" ? "बड़ा देखें" : "Zoom"}
+                        </span>
+                      </button>
+                    )}
+
+                    <div className="p-5 space-y-2">
+                      <span className="inline-block text-[10px] font-extrabold bg-[#6E0D12] text-amber-200 px-3 py-0.5 rounded-full">
+                        {lang === "hi" ? item.dirHi : item.dirEn}
+                      </span>
+                      <h3 className="text-base font-extrabold text-[#6E0D12]">
+                        {lang === "hi" ? item.picHi : item.picEn}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                        {lang === "hi" ? item.benefitHi : item.benefitEn}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-2">
@@ -631,6 +685,47 @@ export default function VastuPage() {
           </div>
         </section>
       </main>
+
+      {lightboxIdx !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl rounded-2xl bg-[#2B0204] border-2 border-amber-400 p-3 sm:p-5 shadow-2xl space-y-3"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm sm:text-base font-extrabold text-amber-200">
+                {lang === "hi"
+                  ? vastuPaintings[lightboxIdx].picHi
+                  : vastuPaintings[lightboxIdx].picEn}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Close preview"
+                className="w-8 h-8 rounded-full bg-[#4A0508] text-amber-200 border border-amber-400/60 flex items-center justify-center hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="w-full max-h-[72vh] rounded-xl overflow-hidden bg-black/60 flex items-center justify-center">
+              <img
+                src={vastuPaintings[lightboxIdx].image}
+                alt={
+                  lang === "hi"
+                    ? vastuPaintings[lightboxIdx].picHi
+                    : vastuPaintings[lightboxIdx].picEn
+                }
+                className="max-h-[72vh] w-auto max-w-full object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <TrustStrip />
       <Footer />
