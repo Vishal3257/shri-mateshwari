@@ -17,6 +17,7 @@ import {
   Flame,
   BookOpen,
   ShieldCheck,
+  Award,
   X,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -258,16 +259,25 @@ const heroSlides = {
       badge: "प्रमुख आयोजन",
       title: "संगीतमय श्रीमद्भागवत कथा महोत्सव",
       subtitle: "कलश यात्रा, व्यास पूजन व दैनिक आरती के साथ 7 दिवसीय विधान",
+      image: "/images/services/katha.jpg",
+      fallback: "/images/services/acharya.jpg",
+      caption: "आचार्य जी एवं दिशा तिवारी शास्त्री",
     },
     {
       badge: "दोष निवारण",
       title: "महामृत्युंजय जाप एवं नवग्रह हवन",
       subtitle: "स्वास्थ्य, सुख-शांति व ग्रह संतुलन हेतु शास्त्रसम्मत अनुष्ठान",
+      image: "/images/services/pooja.jpg",
+      fallback: "/images/services/acharya.jpg",
+      caption: "हवन एवं महामंत्र अनुष्ठान",
     },
     {
       badge: "दिशा व ऊर्जा",
       title: "वास्तु शास्त्र एवं गृह प्रवेश पूजन",
       subtitle: "नए घर, दुकान व प्रतिष्ठान के लिए शुभ मुहूर्त व परामर्श",
+      image: "/images/services/acharya.jpg",
+      fallback: "/images/services/vastu.jpg",
+      caption: "आचार्य वशिष्ठ संजयनिवास तिवारी • पिड़ावा",
     },
   ],
   en: [
@@ -275,16 +285,25 @@ const heroSlides = {
       badge: "Signature Event",
       title: "Musical Shrimad Bhagwat Katha",
       subtitle: "7-day recital with Kalash Yatra, Vyas Pooja & evening Aarti",
+      image: "/images/services/katha.jpg",
+      fallback: "/images/services/acharya.jpg",
+      caption: "Acharya Ji & Disha Tiwari Shastri",
     },
     {
       badge: "Dosha Remedies",
       title: "Mahamrityunjaya Jaap & Navagraha Havan",
       subtitle: "Vedic rituals for health, peace, and planetary balance",
+      image: "/images/services/pooja.jpg",
+      fallback: "/images/services/acharya.jpg",
+      caption: "Havan & Mahamantra Rituals",
     },
     {
       badge: "Space & Energy",
       title: "Vastu Shastra & Griha Pravesh",
       subtitle: "Muhurat and guidance for homes, shops & establishments",
+      image: "/images/services/acharya.jpg",
+      fallback: "/images/services/vastu.jpg",
+      caption: "Acharya Vashishtha Sanjayniwas Tiwari • Pidawa",
     },
   ],
 };
@@ -433,111 +452,100 @@ export default function HomePage() {
     setSlideIdx((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
   };
 
+  const activeSlide = slides[slideIdx];
+
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7] scroll-smooth">
-      {/* HERO SECTION */}
-      <section className="relative w-full max-w-full border-b-4 border-[#7A0C12] bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] overflow-x-clip">
-        <div className="relative w-full lg:aspect-[21/9]">
-          <img
-            src="/images/hero-banner.jpg"
-            alt={`${t.brandName} ${t.brandSub}`}
-            className="w-full max-w-full h-auto lg:h-full object-contain lg:object-cover lg:object-center block"
-          />
+      {/* ROYAL EDITORIAL HERO (NO FULL-BLEED POSTER BANNER) */}
+      <section className="relative w-full max-w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#5F0A0F] to-[#2B0204] text-amber-50 overflow-x-clip">
+        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div className="lg:col-span-7 space-y-3.5 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 bg-black/30 border border-amber-400/60 px-3.5 py-1 rounded-full text-xs font-bold text-amber-200">
+              <Award className="w-3.5 h-3.5 text-amber-300" />
+              <span>
+                {lang === "hi"
+                  ? "15+ वर्ष का अनुभव • पिड़ावा, राजस्थान"
+                  : "15+ Years Experience • Pidawa, Rajasthan"}
+              </span>
+            </div>
 
-          {/* Desktop Overlay */}
-          <div className="hidden lg:flex absolute inset-0 items-center justify-center px-4">
-            <div className="text-center max-w-2xl space-y-2">
-              <h2 className="text-4xl xl:text-[46px] font-extrabold text-[#6E0D12] leading-tight [text-shadow:_0_2px_10px_rgba(255,248,220,0.98),_0_0_4px_rgba(255,255,255,0.95)]">
-                {t.brandName}
-                <span className="block text-3xl xl:text-[38px] text-[#831117] mt-0.5">
-                  {t.brandSub}
-                </span>
-              </h2>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-amber-200 leading-tight tracking-tight">
+              {t.brandName}
+              <span className="block text-xl sm:text-3xl text-amber-300 mt-1">
+                {t.brandSub}
+              </span>
+            </h1>
 
-              <p className="text-lg xl:text-xl font-extrabold text-[#3A190C] [text-shadow:_0_1px_8px_rgba(255,248,220,0.98)]">
-                {t.heroTagline}
+            <p className="text-sm sm:text-base font-semibold text-amber-100/95">
+              {t.heroTagline}
+            </p>
+
+            <div className="inline-block max-w-full bg-[#2B0204]/90 text-amber-200 px-5 py-2.5 rounded-2xl border border-amber-400/70 shadow-lg">
+              <p className="text-base sm:text-xl font-extrabold">
+                {t.acharyaName}
               </p>
-
-              <div className="inline-block bg-gradient-to-r from-[#5A080C] via-[#7D1016] to-[#5A080C] text-amber-200 px-7 py-2 rounded-xl border-2 border-amber-400 shadow-lg">
-                <p className="text-xl xl:text-2xl font-extrabold">
-                  {t.acharyaName}
-                </p>
-                <p className="text-sm xl:text-base text-amber-300 font-bold">
-                  {t.acharyaRole}
-                </p>
-              </div>
-
-              <p className="text-base font-extrabold text-[#4A0508] [text-shadow:_0_1px_8px_rgba(255,248,220,0.98)]">
-                {t.fatherLine}
+              <p className="text-xs sm:text-sm text-amber-300 font-bold">
+                {t.acharyaRole} • {t.fatherLine}
               </p>
+            </div>
 
-              <div className="flex items-center justify-center gap-4 pt-1">
-                <a
-                  href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-2 bg-gradient-to-b from-[#9B1C1C] to-[#6E0D12] hover:brightness-110 text-white font-bold text-base px-6 py-2.5 rounded-full shadow-lg border-2 border-amber-300 transition"
-                >
-                  <Phone className="w-5 h-5 text-amber-300" />
-                  <span>{t.callNow}</span>
-                </a>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1 max-w-md mx-auto lg:mx-0">
+              <a
+                href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
+                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#9B1C1C] to-[#6E0D12] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-amber-300 transition"
+              >
+                <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" />
+                <span>{t.callNow}</span>
+              </a>
 
-                <a
-                  href={heroWhatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-gradient-to-b from-[#22C55E] to-[#15803D] hover:brightness-110 text-white font-bold text-base px-6 py-2.5 rounded-full shadow-lg border-2 border-green-200 transition"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  <span>{t.whatsappBooking}</span>
-                </a>
-              </div>
+              <a
+                href={heroWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#22C55E] to-[#15803D] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-green-200 transition"
+              >
+                <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <span>{t.whatsappBooking}</span>
+              </a>
             </div>
           </div>
-        </div>
 
-        {/* Mobile Stacked Hero Content */}
-        <div className="lg:hidden px-3 py-5 text-center space-y-2.5 bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50">
-          <h2 className="text-xl sm:text-3xl font-extrabold text-amber-200 leading-tight">
-            {t.brandName}
-            <span className="block text-lg sm:text-2xl text-amber-300 mt-0.5">
-              {t.brandSub}
-            </span>
-          </h2>
-
-          <p className="text-xs sm:text-base font-bold text-amber-100/95">
-            {t.heroTagline}
-          </p>
-
-          <div className="inline-block max-w-full bg-gradient-to-r from-[#3B0407] via-[#5A080C] to-[#3B0407] text-amber-200 px-4 py-2 rounded-xl border-2 border-amber-400 shadow-md">
-            <p className="text-sm sm:text-lg font-extrabold">
-              {t.acharyaName}
-            </p>
-            <p className="text-xs sm:text-sm text-amber-300 font-bold">
-              {t.acharyaRole}
-            </p>
-          </div>
-
-          <p className="text-xs sm:text-sm font-extrabold text-amber-200/90">
-            {t.fatherLine}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 max-w-xs mx-auto pt-1">
-            <a
-              href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-              className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#9B1C1C] to-[#6E0D12] text-white font-bold text-sm px-4 py-2.5 rounded-full shadow-md border-2 border-amber-300"
-            >
-              <Phone className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>{t.callNow}</span>
-            </a>
-
-            <a
-              href={heroWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#22C55E] to-[#15803D] text-white font-bold text-sm px-4 py-2.5 rounded-full shadow-md border-2 border-green-200"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>{t.whatsappBooking}</span>
-            </a>
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl bg-[#240204]/90 border-2 border-amber-400/75 p-2.5 shadow-2xl max-w-md mx-auto">
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#3B0407]">
+                <img
+                  src={activeSlide.image}
+                  alt={activeSlide.caption}
+                  onError={(e) => {
+                    e.currentTarget.src = activeSlide.fallback;
+                  }}
+                  className="w-full h-full object-cover object-top transition duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3 flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-amber-200">
+                    {activeSlide.caption}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={prevSlide}
+                      aria-label="Previous hero image"
+                      className="w-7 h-7 rounded-full bg-black/60 text-amber-200 border border-amber-400/60 flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextSlide}
+                      aria-label="Next hero image"
+                      className="w-7 h-7 rounded-full bg-black/60 text-amber-200 border border-amber-400/60 flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -556,14 +564,14 @@ export default function HomePage() {
             <div className="flex-1 min-w-0 text-center px-1">
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <span className="inline-block text-[10px] font-bold bg-amber-400 text-[#3B0407] px-2 py-0.5 rounded-full">
-                  {slides[slideIdx].badge}
+                  {activeSlide.badge}
                 </span>
                 <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-200">
-                  {slides[slideIdx].title}
+                  {activeSlide.title}
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-amber-100/90 mt-0.5 leading-snug">
-                {slides[slideIdx].subtitle}
+                {activeSlide.subtitle}
               </p>
             </div>
 
@@ -742,7 +750,7 @@ export default function HomePage() {
                   <img
                     src={acharyaImgSrc}
                     alt={t.acharyaName}
-                    onError={() => setAcharyaImgSrc("/images/hero-banner.jpg")}
+                    onError={() => setAcharyaImgSrc("/images/logo.jpg")}
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
@@ -1069,7 +1077,7 @@ export default function HomePage() {
                 <img
                   src="/images/services/katha.jpg"
                   alt="श्रीमद्भागवत कथा"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
