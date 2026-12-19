@@ -18,6 +18,8 @@ import {
   BookOpen,
   ShieldCheck,
   Award,
+  Compass,
+  Images,
   X,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -194,10 +196,10 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   hi: [
     {
       id: "exp",
-      title: "अनुभव एवं परंपरा",
+      title: "15+ वर्ष का अनुभव एवं परंपरा",
       shortNote: "पीढ़ीगत वैदिक ज्ञान व क्षेत्र का अनुभव",
       detail:
-        "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।",
+        "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी 15+ वर्षों से राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।",
     },
     {
       id: "vedic",
@@ -224,34 +226,70 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   en: [
     {
       id: "exp",
-      title: "Experience & Tradition",
+      title: "15+ Years Experience & Lineage",
       shortNote: "Generational Vedic lineage & regional practice",
       detail:
-        "Continuing the tradition of Late Pandit Shri Ramniwas Tiwari, Acharya Ji leads Katha, Pooja, and astrology guidance across Rajasthan and nearby regions.",
+        "Continuing the tradition of Late Pandit Shri Ramniwas Tiwari, Acharya Ji leads Katha, Pooja, and astrology guidance for 15+ years.",
     },
     {
       id: "vedic",
       title: "Service as per Vedic Rituals",
       shortNote: "Proper pronunciation, sankalpa & shastric order",
       detail:
-        "Every havan, abhishek, or Griha Pravesh prioritizes muhurat, sankalpa, and Vedic chanting over rushed ceremonies.",
+        "Every havan, abhishek, or Griha Pravesh prioritizes muhurat, sankalpa, and Vedic chanting.",
     },
     {
       id: "jyotish",
       title: "Accurate Astrological Guidance",
       shortNote: "Clear, grounded direction without fear-mongering",
       detail:
-        "Kundli and Vastu questions are explained plainly so families can make calm, informed decisions.",
+        "Kundli and Vastu questions are explained plainly for calm family decisions.",
     },
     {
       id: "complete",
       title: "Complete Religious Solutions",
       shortNote: "From birth charts to Katha under one roof",
       detail:
-        "Coordinated support for Janampatrika, Kundli matching, dosha remedies, Vastu reviews, and 7-day Bhagwat Katha.",
+        "Coordinated support for Janampatrika, Kundli matching, dosha remedies, Vastu, and 7-day Bhagwat Katha.",
     },
   ],
 };
+
+const vastuZones = [
+  { code: "NE", hi: "ईशान — पूजन व जल", en: "NE — Pooja & Water" },
+  { code: "E", hi: "पूर्व — प्रवेश व सूर्य", en: "E — Entry & Sun" },
+  { code: "SE", hi: "आग्नेय — रसोई व अग्नि", en: "SE — Kitchen & Fire" },
+  { code: "N", hi: "उत्तर — धन व व्यापार", en: "N — Wealth & Trade" },
+  { code: "SW", hi: "नैऋत्य — मास्टर कक्ष", en: "SW — Master Room" },
+  { code: "W", hi: "पश्चिम — भोजन व संग्रह", en: "W — Dining & Store" },
+];
+
+const galleryPreview = [
+  {
+    src: "/images/gallery/baglamukhi-red.jpg",
+    fallback: "/images/logo.jpg",
+    labelHi: "बगलामुखी दर्शन",
+    labelEn: "Baglamukhi Darshan",
+  },
+  {
+    src: "/images/services/katha.jpg",
+    fallback: "/images/katha-banner.jpg",
+    labelHi: "भागवत कथा मंच",
+    labelEn: "Bhagwat Katha Stage",
+  },
+  {
+    src: "/images/services/pooja.jpg",
+    fallback: "/images/services/jyotish.jpg",
+    labelHi: "हवन अनुष्ठान",
+    labelEn: "Havan Anushthan",
+  },
+  {
+    src: "/images/services/vastu.jpg",
+    fallback: "/images/services/vivah.jpg",
+    labelHi: "वास्तु व संस्कार",
+    labelEn: "Vastu & Rituals",
+  },
+];
 
 const reviewsData = {
   hi: [
@@ -322,10 +360,23 @@ export default function HomePage() {
   );
   const [selectedDoshaNum, setSelectedDoshaNum] = useState<number>(1);
   const [activePointId, setActivePointId] = useState<string | null>("exp");
+  const [activeZoneIdx, setActiveZoneIdx] = useState(0);
   const [reviewIdx, setReviewIdx] = useState(0);
   const [acharyaImgSrc, setAcharyaImgSrc] = useState(
     "/images/services/acharya.jpg"
   );
+  const [kathaImgSrc, setKathaImgSrc] = useState("/images/katha-banner.jpg");
+
+  const [contactForm, setContactForm] = useState({
+    name: "",
+    phone: "",
+    gotra: "",
+    service:
+      lang === "hi"
+        ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
+        : "Bhagwat Katha (Disha Tiwari Shastri)",
+    notes: "",
+  });
 
   useEffect(() => {
     if (!autoCycleHavan || !selectedHavan) return;
@@ -377,9 +428,36 @@ export default function HomePage() {
         : `Namaste Acharya Ji, I need booking & ritual details for "${tier.nameEn}" (${tier.dakshinaEn}, ${tier.durationEn}).`
     );
 
+  const handleBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines =
+      lang === "hi"
+        ? [
+            "नमस्ते आचार्य जी, वेबसाइट से बुकिंग अनुरोध:",
+            `नाम: ${contactForm.name || "-"}`,
+            `मोबाइल: ${contactForm.phone || "-"}`,
+            `गोत्र: ${contactForm.gotra || "-"}`,
+            `सेवा: ${contactForm.service}`,
+            `संदेश: ${contactForm.notes || "-"}`,
+          ]
+        : [
+            "Namaste Acharya Ji, booking request from website:",
+            `Name: ${contactForm.name || "-"}`,
+            `Phone: ${contactForm.phone || "-"}`,
+            `Gotra: ${contactForm.gotra || "-"}`,
+            `Service: ${contactForm.service}`,
+            `Notes: ${contactForm.notes || "-"}`,
+          ];
+    window.open(
+      whatsappBase + encodeURIComponent(lines.join("\n")),
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7] scroll-smooth">
-      {/* ROYAL EDITORIAL HERO (BAGLAMUKHI RED BACKGROUND + STATIC FRAME) */}
+      {/* 1. ROYAL EDITORIAL HERO */}
       <section className="relative w-full max-w-full border-b-4 border-amber-500 bg-[#2B0204] text-amber-50 overflow-hidden">
         <img
           src="/images/gallery/baglamukhi-red.jpg"
@@ -429,7 +507,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1 max-w-md mx-auto lg:mx-0">
               <a
                 href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#9B1C1C] to-[#6E0D12] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-amber-300 transition"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#9B1C1C] to-[#6E0D12] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-amber-300 transition active:scale-[0.98]"
               >
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" />
                 <span>{t.callNow}</span>
@@ -439,7 +517,7 @@ export default function HomePage() {
                 href={heroWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#22C55E] to-[#15803D] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-green-200 transition"
+                className="inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#22C55E] to-[#15803D] hover:brightness-110 text-white font-bold text-sm sm:text-base px-6 py-2.5 rounded-full shadow-lg border border-green-200 transition active:scale-[0.98]"
               >
                 <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span>{t.whatsappBooking}</span>
@@ -448,7 +526,7 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-[#240204]/90 border-2 border-amber-400/80 p-2.5 shadow-2xl max-w-md mx-auto">
+            <div className="rounded-3xl bg-[#240204]/90 border-2 border-amber-400/80 p-2.5 shadow-2xl max-w-md mx-auto transition-transform duration-300 hover:-translate-y-1">
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#3B0407]">
                 <img
                   src="/images/gallery/baglamukhi-red.jpg"
@@ -491,136 +569,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* OUR SERVICES SECTION */}
-      <section
-        id="services-section"
-        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full"
-      >
-        <div className="mb-7">
-          <OrnateHeading title={t.ourServicesTitle} />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          {services.map((item, idx) => {
-            const isSelected = item.id === selectedServiceId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedServiceId(item.id)}
-                aria-expanded={isSelected}
-                className={`group text-left bg-[#FFFDF8] rounded-xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer ${
-                  isSelected
-                    ? "border-[3px] border-[#7A0C12] ring-2 ring-amber-400 shadow-2xl -translate-y-1"
-                    : "border-2 border-amber-500/80 shadow-md hover:shadow-xl hover:-translate-y-1"
-                } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
-              >
-                <div className="relative w-full aspect-[4/3] bg-amber-100 border-b-2 border-amber-500/70 overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300"
-                  />
-                  {isSelected && (
-                    <span className="absolute top-2 right-2 bg-[#6E0D12] text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400 shadow">
-                      {lang === "hi" ? "खुला है" : "Selected"}
-                    </span>
-                  )}
-                </div>
-                <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-center text-center gap-1">
-                  <h3 className="text-xs sm:text-sm md:text-base font-extrabold text-[#6E0D12] group-hover:text-amber-800 leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-[#4A0508]/90 leading-snug">
-                    {item.desc}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Expandable Detail Panel */}
-        <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#FFFDF8] to-[#FFF2D4] border-2 border-amber-500 shadow-xl p-4 sm:p-7 transition-all">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
-            <div className="lg:col-span-4">
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden border-2 border-[#7A0C12] shadow-md bg-amber-100">
-                <img
-                  src={selectedService.image}
-                  alt={selectedService.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-8 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-                  {selectedService.title}
-                </h3>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#5A080C] text-amber-200 px-3 py-1 rounded-full border border-amber-400">
-                  <Clock className="w-3.5 h-3.5 text-amber-300" />
-                  {selectedService.duration}
-                </span>
-              </div>
-
-              <p className="text-sm sm:text-base text-[#3A190C] leading-relaxed">
-                {selectedService.summary}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                {selectedService.highlights.map((h) => (
-                  <div
-                    key={h}
-                    className="flex items-center gap-2 bg-white/90 border border-amber-400/70 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#4A0508]"
-                  >
-                    <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                    <span>{h}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href={serviceWhatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow transition"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>
-                    {lang === "hi"
-                      ? "इस सेवा की बुकिंग करें"
-                      : "Book This Service"}
-                  </span>
-                </a>
-
-                <Link
-                  href={servicePageHref}
-                  className="inline-flex items-center gap-1.5 bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 font-bold text-sm px-5 py-2.5 rounded-full border border-amber-400 transition"
-                >
-                  <span>
-                    {selectedService.id === "katha"
-                      ? lang === "hi"
-                        ? "भागवत कथा पेज देखें"
-                        : "Open Bhagwat Katha Page"
-                      : lang === "hi"
-                      ? "पूर्ण सेवा पेज देखें"
-                      : "Open Full Services Page"}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ABOUT US SECTION */}
+      {/* 2. ABOUT US SECTION */}
       <section
         id="about-section"
-        className="bg-gradient-to-r from-[#4A0508] via-[#750E13] to-[#4A0508] text-amber-50 py-10 sm:py-14 px-3 sm:px-4 border-y-4 border-amber-500"
+        className="bg-gradient-to-r from-[#4A0508] via-[#750E13] to-[#4A0508] text-amber-50 py-10 sm:py-14 px-3 sm:px-4 border-b-4 border-amber-500"
       >
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
@@ -629,7 +581,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 bg-[#3B0407]/85 p-4 rounded-2xl border-2 border-amber-400/70 shadow-xl">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 bg-[#3B0407]/85 p-4 rounded-2xl border-2 border-amber-400/70 shadow-xl transition-all duration-300 hover:border-amber-300">
                 <div className="w-36 sm:w-40 aspect-[4/5] rounded-xl overflow-hidden border-2 border-amber-400 shrink-0 bg-[#5A080C]">
                   <img
                     src={acharyaImgSrc}
@@ -645,19 +597,11 @@ export default function HomePage() {
                   <p className="text-xs font-bold text-amber-200/90">
                     {t.acharyaRole} • {t.fatherLine}
                   </p>
-                  {lang === "hi" ? (
-                    <p>
-                      श्री मातेश्वरी जनकल्याण ज्योतिष एवं वास्तु में आपका हार्दिक
-                      स्वागत है। धार्मिक परंपराओं, ज्योतिषीय मार्गदर्शन, पूजा-पाठ
-                      एवं वैदिक अनुष्ठानों से संबंधित सेवाएँ प्रदान की जाती हैं।
-                    </p>
-                  ) : (
-                    <p>
-                      Welcome to Shri Mateshwari Jankalyan Jyotish &amp; Vastu.
-                      We provide traditional astrology, pooja, and Vedic ritual
-                      guidance.
-                    </p>
-                  )}
+                  <p>
+                    {lang === "hi"
+                      ? "15+ वर्षों से अधिक समय से भागवत कथा, हवन अनुष्ठान, वास्तु शास्त्र व जन्मपत्रिका मार्गदर्शन में समर्पित।"
+                      : "Dedicated for 15+ years to Bhagwat Katha, Havan rituals, Vastu Shastra, and Kundli guidance."}
+                  </p>
                   <Link
                     href="/about"
                     className="inline-flex items-center gap-1 text-amber-300 hover:text-white font-bold text-xs pt-1"
@@ -677,13 +621,11 @@ export default function HomePage() {
                 return (
                   <div
                     key={pt.id}
-                    className="rounded-xl border border-amber-400/60 bg-[#3B0407]/90 overflow-hidden shadow-md"
+                    className="rounded-xl border border-amber-400/60 bg-[#3B0407]/90 overflow-hidden shadow-md transition hover:border-amber-300"
                   >
                     <button
                       type="button"
-                      onClick={() =>
-                        setActivePointId(isOpen ? null : pt.id)
-                      }
+                      onClick={() => setActivePointId(isOpen ? null : pt.id)}
                       aria-expanded={isOpen}
                       className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#5A080C]/70 transition cursor-pointer"
                     >
@@ -736,324 +678,674 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* INTERACTIVE HAVAN PROTOTYPE + DOSHA NIVARAN + DEDICATED KATHA */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 w-full space-y-6">
-        <OrnateHeading
-          title={
-            lang === "hi"
-              ? "हवन अनुष्ठान, दोष निवारण एवं कथा"
-              : "Havan Anushthan, Dosha Remedies & Katha"
-          }
-        />
+      {/* 3. SERVICES + PREMIUM HAVAN TIERS + DOSHA NIVARAN */}
+      <section
+        id="services-section"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-8"
+      >
+        <div>
+          <div className="mb-7">
+            <OrnateHeading title={t.ourServicesTitle} />
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {havanTiers.map((tier) => {
-            const isSelected = selectedHavan?.id === tier.id;
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                onClick={() => {
-                  setAutoCycleHavan(false);
-                  setSelectedHavan(tier);
-                }}
-                aria-expanded={isSelected}
-                className={`text-left rounded-2xl p-4 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-2 ${
-                  isSelected
-                    ? "bg-[#FFF2D4] border-[3px] border-[#6E0D12] ring-2 ring-amber-400 shadow-xl -translate-y-0.5"
-                    : "bg-[#FFFDF8] border-2 border-amber-500/80 shadow-md hover:shadow-lg hover:-translate-y-0.5"
-                }`}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[#6E0D12]">
-                    <span className="text-sm sm:text-base font-extrabold">
-                      {lang === "hi" ? tier.nameHi : tier.nameEn}
-                    </span>
-                    <Flame className="w-4 h-4 text-amber-600 shrink-0 motion-safe:animate-pulse" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {services.map((item, idx) => {
+              const isSelected = item.id === selectedServiceId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedServiceId(item.id)}
+                  aria-expanded={isSelected}
+                  className={`group text-left bg-[#FFFDF8] rounded-2xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer ${
+                    isSelected
+                      ? "border-[3px] border-[#7A0C12] ring-2 ring-amber-400 shadow-2xl -translate-y-1.5"
+                      : "border-2 border-amber-500/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#7A0C12]"
+                  } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                >
+                  <div className="relative w-full aspect-[4/3] bg-amber-100 border-b-2 border-amber-500/70 overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center group-hover:scale-110 transition duration-500"
+                    />
+                    {isSelected && (
+                      <span className="absolute top-2 right-2 bg-[#6E0D12] text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400 shadow">
+                        {lang === "hi" ? "खुला है" : "Selected"}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-xs font-extrabold text-amber-900">
-                    {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
-                  </p>
-                  <p className="text-[11px] font-semibold text-[#5A080C]">
-                    {lang === "hi" ? tier.durationHi : tier.durationEn}
-                  </p>
-                  <p className="text-[11px] text-[#4A0508] leading-snug">
-                    {lang === "hi" ? tier.summaryHi : tier.summaryEn}
-                  </p>
-                </div>
-                <span className="text-[11px] font-extrabold text-[#6E0D12] inline-flex items-center gap-1 pt-1">
-                  {lang === "hi" ? "विस्तृत जानकारी देखें" : "View full details"}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-center text-center gap-1">
+                    <h3 className="text-xs sm:text-sm md:text-base font-extrabold text-[#6E0D12] group-hover:text-amber-800 leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-[#4A0508]/90 leading-snug">
+                      {item.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-        {selectedHavan && (
-          <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="text-[11px] font-bold uppercase text-amber-300">
-                  {lang === "hi"
-                    ? "चयनित हवन का पूर्ण विवरण"
-                    : "Selected Havan Breakdown"}
-                </span>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
-                  {lang === "hi" ? selectedHavan.nameHi : selectedHavan.nameEn}
-                </h3>
-                <p className="text-xs sm:text-sm text-amber-100">
-                  <strong>{lang === "hi" ? "दक्षिणा:" : "Offering:"}</strong>{" "}
-                  {lang === "hi"
-                    ? selectedHavan.dakshinaHi
-                    : selectedHavan.dakshinaEn}{" "}
-                  • <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
-                  {lang === "hi"
-                    ? selectedHavan.durationHi
-                    : selectedHavan.durationEn}
-                </p>
+          <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#FFFDF8] to-[#FFF2D4] border-2 border-amber-500 shadow-xl p-4 sm:p-7">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
+              <div className="lg:col-span-4">
+                <div className="relative aspect-[16/10] rounded-xl overflow-hidden border-2 border-[#7A0C12] shadow-md bg-amber-100">
+                  <img
+                    src={selectedService.image}
+                    alt={selectedService.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAutoCycleHavan(false);
-                  setSelectedHavan(null);
-                }}
-                aria-label="Close havan details"
-                className="w-8 h-8 rounded-full bg-[#3B0407] border border-amber-400/60 flex items-center justify-center text-amber-200 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              {(lang === "hi"
-                ? selectedHavan.vidhiHi
-                : selectedHavan.vidhiEn
-              ).map((point) => (
-                <div
-                  key={point}
-                  className="rounded-xl bg-[#3B0407]/85 border border-amber-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                  <span>{point}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs font-bold text-amber-200">
-                {lang === "hi"
-                  ? selectedHavan.idealForHi
-                  : selectedHavan.idealForEn}
-              </p>
-              <div className="flex flex-wrap gap-2.5">
-                <a
-                  href={havanWhatsappUrl(selectedHavan)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full transition"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>
-                    {lang === "hi" ? "WhatsApp पर बुक करें" : "Book on WhatsApp"}
+              <div className="lg:col-span-8 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+                    {selectedService.title}
+                  </h3>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#5A080C] text-amber-200 px-3 py-1 rounded-full border border-amber-400">
+                    <Clock className="w-3.5 h-3.5 text-amber-300" />
+                    {selectedService.duration}
                   </span>
-                </a>
+                </div>
+
+                <p className="text-sm sm:text-base text-[#3A190C] leading-relaxed">
+                  {selectedService.summary}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {selectedService.highlights.map((h) => (
+                    <div
+                      key={h}
+                      className="flex items-center gap-2 bg-white/90 border border-amber-400/70 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#4A0508]"
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>{h}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href={serviceWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full shadow transition"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {lang === "hi"
+                        ? "इस सेवा की बुकिंग करें"
+                        : "Book This Service"}
+                    </span>
+                  </a>
+
+                  <Link
+                    href={servicePageHref}
+                    className="inline-flex items-center gap-1.5 bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 font-bold text-sm px-5 py-2.5 rounded-full border border-amber-400 transition"
+                  >
+                    <span>
+                      {selectedService.id === "katha"
+                        ? lang === "hi"
+                          ? "भागवत कथा पेज देखें"
+                          : "Open Bhagwat Katha Page"
+                        : lang === "hi"
+                        ? "पूर्ण सेवा पेज देखें"
+                        : "Open Full Services Page"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Premium Havan Cards */}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {havanTiers.map((tier, index) => {
+              const isSelected = selectedHavan?.id === tier.id;
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  onClick={() => {
+                    setAutoCycleHavan(false);
+                    setSelectedHavan(tier);
+                  }}
+                  aria-expanded={isSelected}
+                  className={`group relative text-left rounded-2xl p-5 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3 overflow-hidden ${
+                    isSelected
+                      ? "bg-gradient-to-b from-[#5A080C] to-[#3B0407] text-amber-50 border-2 border-amber-300 shadow-2xl -translate-y-1.5"
+                      : "bg-gradient-to-b from-[#FFFDF9] to-[#FFF2D4] text-[#3B0407] border-2 border-amber-500/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#6E0D12]"
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                          isSelected
+                            ? "bg-amber-400 text-[#3B0407]"
+                            : "bg-[#6E0D12] text-amber-200"
+                        }`}
+                      >
+                        0{index + 1} •{" "}
+                        {lang === "hi" ? tier.durationHi : tier.durationEn}
+                      </span>
+                      <Flame
+                        className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-125 ${
+                          isSelected ? "text-amber-300" : "text-amber-600"
+                        }`}
+                      />
+                    </div>
+                    <h3
+                      className={`text-base sm:text-lg font-extrabold leading-snug ${
+                        isSelected ? "text-amber-200" : "text-[#6E0D12]"
+                      }`}
+                    >
+                      {lang === "hi" ? tier.nameHi : tier.nameEn}
+                    </h3>
+                    <p
+                      className={`text-lg font-extrabold ${
+                        isSelected ? "text-amber-300" : "text-[#4A0508]"
+                      }`}
+                    >
+                      {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
+                    </p>
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        isSelected ? "text-amber-100/90" : "text-[#4A0508]/90"
+                      }`}
+                    >
+                      {lang === "hi" ? tier.summaryHi : tier.summaryEn}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-extrabold inline-flex items-center gap-1 pt-1 ${
+                      isSelected ? "text-amber-300" : "text-[#6E0D12]"
+                    }`}
+                  >
+                    {lang === "hi"
+                      ? "विधि व विवरण देखें"
+                      : "View ritual details"}
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedHavan && (
+            <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold uppercase text-amber-300">
+                    {lang === "hi"
+                      ? "चयनित हवन का पूर्ण विवरण"
+                      : "Selected Havan Breakdown"}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
+                    {lang === "hi"
+                      ? selectedHavan.nameHi
+                      : selectedHavan.nameEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-amber-100">
+                    <strong>{lang === "hi" ? "दक्षिणा:" : "Offering:"}</strong>{" "}
+                    {lang === "hi"
+                      ? selectedHavan.dakshinaHi
+                      : selectedHavan.dakshinaEn}{" "}
+                    • <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
+                    {lang === "hi"
+                      ? selectedHavan.durationHi
+                      : selectedHavan.durationEn}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoCycleHavan(false);
+                    setSelectedHavan(null);
+                  }}
+                  aria-label="Close havan details"
+                  className="w-8 h-8 rounded-full bg-[#3B0407] border border-amber-400/60 flex items-center justify-center text-amber-200 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                {(lang === "hi"
+                  ? selectedHavan.vidhiHi
+                  : selectedHavan.vidhiEn
+                ).map((point) => (
+                  <div
+                    key={point}
+                    className="rounded-xl bg-[#3B0407]/85 border border-amber-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2"
+                  >
+                    <Sparkles className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <p className="text-xs font-bold text-amber-200">
+                  {lang === "hi"
+                    ? selectedHavan.idealForHi
+                    : selectedHavan.idealForEn}
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={havanWhatsappUrl(selectedHavan)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full transition"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {lang === "hi"
+                        ? "WhatsApp पर बुक करें"
+                        : "Book on WhatsApp"}
+                    </span>
+                  </a>
+                  <Link
+                    href={`/services#${selectedHavan.id}`}
+                    className="inline-flex items-center gap-1.5 bg-amber-400 text-[#3B0407] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full hover:brightness-105 transition"
+                  >
+                    <span>
+                      {lang === "hi" ? "सेवा पेज पर देखें" : "View on Services"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Dosha Nivaran */}
+        <div className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[#6E0D12]">
+              <ShieldCheck className="w-5 h-5" />
+              <h3 className="text-base sm:text-lg font-extrabold">
+                {lang === "hi" ? "समस्त दोष निवारण" : "Complete Dosha Nivaran"}
+              </h3>
+            </div>
+            <Link
+              href="/dosha-nivaran"
+              className="text-xs font-extrabold text-[#6E0D12] hover:underline"
+            >
+              {lang === "hi" ? "पूर्ण पेज व मंत्र →" : "Full page & mantras →"}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {doshaRemedies.map((d) => {
+              const active = d.num === selectedDoshaNum;
+              return (
+                <button
+                  key={d.num}
+                  type="button"
+                  onClick={() => setSelectedDoshaNum(d.num)}
+                  className={`rounded-xl border px-3 py-2 text-xs text-left transition cursor-pointer ${
+                    active
+                      ? "bg-[#6E0D12] text-amber-100 border-amber-400 shadow"
+                      : "bg-[#FFFDF8] text-[#3A190C] border-amber-400/70 hover:bg-amber-50"
+                  }`}
+                >
+                  <span className="font-semibold leading-snug">
+                    {lang === "hi" ? d.titleHi : d.titleEn}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="rounded-xl bg-[#FFFDF8] border border-amber-500 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs sm:text-sm font-extrabold text-[#6E0D12]">
+                {lang === "hi" ? selectedDosha.titleHi : selectedDosha.titleEn}
+              </p>
+              <p className="text-xs text-[#4A0508]">
+                {lang === "hi" ? selectedDosha.detailHi : selectedDosha.detailEn}
+              </p>
+            </div>
+            <a
+              href={
+                whatsappBase +
+                encodeURIComponent(
+                  lang === "hi"
+                    ? `नमस्ते आचार्य जी, ${selectedDosha.titleHi} के बारे में जानकारी चाहिए।`
+                    : `Namaste Acharya Ji, need guidance for ${selectedDosha.titleEn}.`
+                )
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 bg-[#16A34A] text-white font-bold text-xs px-4 py-2 rounded-full shrink-0"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{lang === "hi" ? "परामर्श लें" : "Consult"}</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. BHAGWAT KATHA (DISHA TIWARI SHASTRI) */}
+      <section
+        id="katha-section"
+        className="bg-gradient-to-r from-[#3B0407] via-[#6E0D12] to-[#3B0407] text-amber-50 py-10 sm:py-14 px-3 sm:px-4 border-y-4 border-amber-500"
+      >
+        <div className="max-w-7xl mx-auto space-y-7">
+          <OrnateHeading
+            title={
+              lang === "hi"
+                ? "श्रीमद्भागवत कथा — दिशा तिवारी शास्त्री"
+                : "Shrimad Bhagwat Katha — Disha Tiwari Shastri"
+            }
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center rounded-3xl bg-[#2B0204]/85 border-2 border-amber-400/75 p-5 sm:p-7 shadow-2xl">
+            <div className="lg:col-span-5">
+              <div className="aspect-[4/5] max-w-sm mx-auto rounded-2xl overflow-hidden border-2 border-amber-400 bg-[#4A0508] shadow-xl">
+                <img
+                  src={kathaImgSrc}
+                  alt="दिशा तिवारी शास्त्री एवं आचार्य जी — श्रीमद्भागवत कथा"
+                  onError={() => setKathaImgSrc("/images/services/katha.jpg")}
+                  className="w-full h-full object-cover object-top transition duration-500 hover:scale-105"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center gap-1.5 bg-amber-400 text-[#3B0407] text-xs font-extrabold px-3.5 py-1 rounded-full">
+                <BookOpen className="w-4 h-4" />
+                <span>
+                  {lang === "hi"
+                    ? "संगीतमय कथा मंच"
+                    : "Musical Katha Ensemble"}
+                </span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-amber-200">
+                {lang === "hi"
+                  ? "आचार्य वशिष्ठ संजयनिवास तिवारी एवं दिशा तिवारी शास्त्री"
+                  : "Acharya Vashishtha Sanjayniwas Tiwari & Disha Tiwari Shastri"}
+              </h3>
+              <p className="text-sm sm:text-base text-amber-100/95 leading-relaxed">
+                {lang === "hi"
+                  ? "श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, नानी बाई रो मायरो एवं श्री सत्यनारायण कथा का भव्य, भावपूर्ण और संगीतमय आयोजन — कलश यात्रा, व्यास पूजन व दैनिक आरती के साथ।"
+                  : "Musical Shrimad Bhagwat, Shiv Mahapuran, Shriram Katha, Nani Bai Ro Mayro & Satyanarayan Katha with Kalash Yatra, Vyas Poojan & Aarti."}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
                 <Link
-                  href={`/services#${selectedHavan.id}`}
-                  className="inline-flex items-center gap-1.5 bg-amber-400 text-[#3B0407] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full hover:brightness-105 transition"
+                  href="/katha"
+                  className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-[#3B0407] font-extrabold text-sm px-6 py-2.5 rounded-full shadow-lg transition"
                 >
                   <span>
-                    {lang === "hi" ? "सेवा पेज पर देखें" : "View on Services"}
+                    {lang === "hi" ? "भागवत कथा पेज खोलें" : "Open Katha Page"}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+                <a
+                  href={
+                    whatsappBase +
+                    encodeURIComponent(
+                      lang === "hi"
+                        ? "नमस्ते, मुझे दिशा तिवारी शास्त्री व आचार्य जी के साथ भागवत कथा बुकिंग की जानकारी चाहिए।"
+                        : "Namaste, I need Bhagwat Katha booking details with Disha Tiwari Shastri & Acharya Ji."
+                    )
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-6 py-2.5 rounded-full shadow-lg transition"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{t.whatsappBooking}</span>
+                </a>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-8 rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[#6E0D12]">
-                <ShieldCheck className="w-5 h-5" />
-                <h3 className="text-base sm:text-lg font-extrabold">
-                  {lang === "hi"
-                    ? "समस्त दोष निवारण"
-                    : "Complete Dosha Nivaran"}
-                </h3>
-              </div>
-              <Link
-                href="/dosha-nivaran"
-                className="text-xs font-extrabold text-[#6E0D12] hover:underline inline-flex items-center gap-1"
-              >
-                <span>
-                  {lang === "hi" ? "पूर्ण पेज व मंत्र →" : "Full page & mantras →"}
-                </span>
-              </Link>
-            </div>
+      {/* 5. VASTU SECTION */}
+      <section
+        id="vastu-section"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-6"
+      >
+        <OrnateHeading
+          title={
+            lang === "hi"
+              ? "वास्तु शास्त्र एवं दिशा संतुलन"
+              : "Vastu Shastra & Direction Balance"
+          }
+        />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {doshaRemedies.map((d) => {
-                const active = d.num === selectedDoshaNum;
-                return (
-                  <button
-                    key={d.num}
-                    type="button"
-                    onClick={() => setSelectedDoshaNum(d.num)}
-                    className={`rounded-lg border px-3 py-2 text-xs text-left transition cursor-pointer ${
-                      active
-                        ? "bg-[#6E0D12] text-amber-100 border-amber-400 shadow"
-                        : "bg-[#FFFDF8] text-[#3A190C] border-amber-400/70 hover:bg-amber-50"
-                    }`}
-                  >
-                    <span className="font-semibold leading-snug">
-                      {lang === "hi" ? d.titleHi : d.titleEn}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="rounded-xl bg-[#FFFDF8] border border-amber-500 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <p className="text-xs sm:text-sm font-extrabold text-[#6E0D12]">
-                  {lang === "hi"
-                    ? selectedDosha.titleHi
-                    : selectedDosha.titleEn}
-                </p>
-                <p className="text-xs text-[#4A0508]">
-                  {lang === "hi"
-                    ? selectedDosha.detailHi
-                    : selectedDosha.detailEn}
-                </p>
-              </div>
-              <a
-                href={
-                  whatsappBase +
-                  encodeURIComponent(
-                    lang === "hi"
-                      ? `नमस्ते आचार्य जी, ${selectedDosha.titleHi} के बारे में जानकारी चाहिए।`
-                      : `Namaste Acharya Ji, need guidance for ${selectedDosha.titleEn}.`
-                  )
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 bg-[#16A34A] text-white font-bold text-xs px-4 py-2 rounded-full shrink-0"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>{lang === "hi" ? "परामर्श लें" : "Consult"}</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4 rounded-2xl bg-gradient-to-b from-[#5A080C] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-5 flex flex-col justify-between gap-4 shadow-xl">
-            <div className="space-y-2.5">
-              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-amber-300 bg-amber-100">
-                <img
-                  src="/images/services/katha.jpg"
-                  alt="श्रीमद्भागवत कथा"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
-                <BookOpen className="w-4 h-4" />
-                <span>
-                  {lang === "hi" ? "अलग कथा पेज" : "Dedicated Katha Route"}
-                </span>
-              </div>
-              <h3 className="text-lg font-extrabold text-amber-200">
+        <div className="rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#6E0D12] bg-amber-100 px-3.5 py-1 rounded-full">
+              <Compass className="w-4 h-4" />
+              <span>
                 {lang === "hi"
-                  ? "श्रीमद्भागवत कथा आयोजन"
-                  : "Shrimad Bhagwat Katha"}
-              </h3>
-              <p className="text-xs text-amber-100/90 leading-relaxed">
+                  ? "आवासीय व व्यावसायिक वास्तु"
+                  : "Residential & Commercial Vastu"}
+              </span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+              {lang === "hi"
+                ? "बिना तोड़फोड़ के व्यावहारिक वास्तु समाधान"
+                : "Practical Vastu Guidance Without Demolition"}
+            </h3>
+            <p className="text-sm text-[#4A0508] leading-relaxed">
+              {lang === "hi"
+                ? "नए घर, प्लॉट, दुकान या फैक्ट्री के लिए दिशा चयन, भूमि पूजन और गृह प्रवेश हवन का शास्त्रसम्मत परामर्श।"
+                : "Directional guidance, Bhoomi Pujan, and Griha Pravesh for homes, plots, shops, and factories."}
+            </p>
+            <div className="rounded-2xl bg-[#FFF2D4] border border-amber-400 p-4">
+              <p className="text-sm font-extrabold text-[#6E0D12]">
                 {lang === "hi"
-                  ? "संगीतमय श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, नानी बाई रो मायरो एवं सत्यनारायण कथा के लिए समर्पित पेज खोलें।"
-                  : "Open the dedicated Katha page for Shrimad Bhagwat, Shiv Mahapuran, Shriram Katha, Nani Bai Ro Mayro & Satyanarayan Katha."}
+                  ? vastuZones[activeZoneIdx].hi
+                  : vastuZones[activeZoneIdx].en}
               </p>
             </div>
             <Link
-              href="/katha"
-              className="inline-flex items-center justify-center gap-2 bg-amber-400 text-[#3B0407] font-extrabold text-sm px-5 py-2.5 rounded-full hover:brightness-105 transition"
+              href="/vastu"
+              className="inline-flex items-center gap-1.5 bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 font-extrabold text-sm px-5 py-2.5 rounded-full transition"
             >
-              <span>
-                {lang === "hi" ? "भागवत कथा पेज खोलें" : "Open Katha Page"}
-              </span>
+              <span>{lang === "hi" ? "पूरा वास्तु पेज देखें" : "Explore Vastu"}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {vastuZones.map((z, idx) => (
+              <button
+                key={z.code}
+                type="button"
+                onClick={() => setActiveZoneIdx(idx)}
+                className={`rounded-2xl p-4 border-2 text-center transition-all cursor-pointer ${
+                  activeZoneIdx === idx
+                    ? "bg-[#6E0D12] text-amber-200 border-amber-400 shadow-lg -translate-y-0.5"
+                    : "bg-[#FFF8E7] text-[#4A0508] border-amber-400/70 hover:border-[#6E0D12]"
+                }`}
+              >
+                <span className="block text-xl font-extrabold">{z.code}</span>
+                <span className="block text-[11px] font-bold mt-1">
+                  {lang === "hi" ? z.hi : z.en}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* VASTU & GALLERY BAND */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 pb-10 w-full grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 p-6 shadow-md flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase text-amber-800">
-              {lang === "hi" ? "विशेष मार्गदर्शन" : "Special Guidance"}
-            </span>
-            <h3 className="text-xl font-extrabold text-[#6E0D12]">
-              {lang === "hi"
-                ? "वास्तु शास्त्र एवं दिशा संतुलन"
-                : "Vastu Shastra & Direction Balance"}
-            </h3>
-            <p className="text-sm text-[#4A0508] leading-relaxed">
-              {lang === "hi"
-                ? "घर, ऑफिस या दुकान के वास्तु दोषों का व्यवहारिक समाधान और गृह प्रवेश हवन।"
-                : "Practical remedies for home, office, or shop Vastu defects and Griha Pravesh rituals."}
-            </p>
+      {/* 6. GALLERY SECTION */}
+      <section
+        id="gallery-section"
+        className="bg-[#FFF2D4] border-y-2 border-amber-400/80 py-10 sm:py-14 px-3 sm:px-4"
+      >
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <OrnateHeading
+              title={
+                lang === "hi"
+                  ? "कथा, हवन व धार्मिक गैलरी"
+                  : "Ritual & Katha Gallery"
+              }
+            />
+            <Link
+              href="/gallery"
+              className="mx-auto sm:mx-0 inline-flex items-center gap-1.5 bg-[#6E0D12] text-amber-200 text-xs sm:text-sm font-extrabold px-5 py-2 rounded-full hover:bg-[#4A0508] transition"
+            >
+              <Images className="w-4 h-4" />
+              <span>{lang === "hi" ? "पूरी गैलरी देखें" : "Full Gallery"}</span>
+            </Link>
           </div>
-          <Link
-            href="/vastu"
-            className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#6E0D12] hover:text-amber-700"
-          >
-            <span>
-              {lang === "hi" ? "वास्तु पेज देखें" : "Explore Vastu"}
-            </span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
 
-        <div className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 p-6 shadow-md flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase text-amber-800">
-              {lang === "hi" ? "झलकियां व आयोजन" : "Moments & Events"}
-            </span>
-            <h3 className="text-xl font-extrabold text-[#6E0D12]">
-              {lang === "hi"
-                ? "कथा, हवन व धार्मिक यात्रा गैलरी"
-                : "Katha, Havan & Yatra Gallery"}
-            </h3>
-            <p className="text-sm text-[#4A0508] leading-relaxed">
-              {lang === "hi"
-                ? "संपन्न हुए अनुष्ठानों, सम्मान समारोहों और भागवत कथा आयोजनों की तस्वीरें देखें।"
-                : "Browse photos from completed rituals, felicitation moments, and Bhagwat Katha gatherings."}
-            </p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {galleryPreview.map((item) => (
+              <Link
+                key={item.labelEn}
+                href="/gallery"
+                className="group relative aspect-[4/5] rounded-2xl overflow-hidden border-2 border-amber-500 shadow-lg bg-[#3B0407]"
+              >
+                <img
+                  src={item.src}
+                  alt={lang === "hi" ? item.labelHi : item.labelEn}
+                  onError={(e) => {
+                    e.currentTarget.src = item.fallback;
+                  }}
+                  className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3.5">
+                  <span className="text-xs sm:text-sm font-extrabold text-amber-200">
+                    {lang === "hi" ? item.labelHi : item.labelEn}
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
-          <Link
-            href="/gallery"
-            className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#6E0D12] hover:text-amber-700"
-          >
-            <span>
-              {lang === "hi" ? "गैलरी खोलें" : "Open Gallery"}
-            </span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </section>
 
-      {/* DEVOTEE REVIEWS SLIDER */}
-      <section className="bg-[#FFF2D4] border-t-2 border-amber-400/70 py-10 px-3 sm:px-4">
-        <div className="max-w-4xl mx-auto text-center space-y-5">
-          <OrnateHeading
-            title={lang === "hi" ? "श्रद्धालुओं के अनुभव" : "Devotee Reviews"}
-          />
+      {/* 7. CONTACT & DEVOTEE REVIEWS */}
+      <section
+        id="contact-section"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full grid grid-cols-1 lg:grid-cols-12 gap-7 items-start"
+      >
+        <div className="lg:col-span-6 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-7 shadow-xl space-y-4">
+          <h2 className="text-2xl font-extrabold text-[#6E0D12]">
+            {lang === "hi" ? "संपर्क एवं त्वरित बुकिंग" : "Contact & Quick Booking"}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#4A0508]">
+            {t.address} • {lang === "hi" ? "समय: 7:00 AM – 9:00 PM" : "Hours: 7:00 AM – 9:00 PM"}
+          </p>
 
-          <div className="bg-[#FFFDF8] border-2 border-amber-500 rounded-2xl p-6 shadow-lg space-y-3">
-            <div className="flex items-center justify-center gap-1 text-amber-500">
+          <form onSubmit={handleBookingSubmit} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                required
+                value={contactForm.name}
+                onChange={(e) =>
+                  setContactForm({ ...contactForm, name: e.target.value })
+                }
+                placeholder={lang === "hi" ? "आपका नाम *" : "Your Name *"}
+                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+              <input
+                type="tel"
+                required
+                value={contactForm.phone}
+                onChange={(e) =>
+                  setContactForm({ ...contactForm, phone: e.target.value })
+                }
+                placeholder={lang === "hi" ? "मोबाइल नंबर *" : "Mobile Number *"}
+                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={contactForm.gotra}
+                onChange={(e) =>
+                  setContactForm({ ...contactForm, gotra: e.target.value })
+                }
+                placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
+                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+              <select
+                value={contactForm.service}
+                onChange={(e) =>
+                  setContactForm({ ...contactForm, service: e.target.value })
+                }
+                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              >
+                <option
+                  value={
+                    lang === "hi"
+                      ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
+                      : "Bhagwat Katha (Disha Tiwari Shastri)"
+                  }
+                >
+                  {lang === "hi"
+                    ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
+                    : "Bhagwat Katha (Disha Tiwari Shastri)"}
+                </option>
+                {havanTiers.map((tier) => (
+                  <option
+                    key={tier.id}
+                    value={
+                      lang === "hi"
+                        ? `${tier.nameHi} (${tier.dakshinaHi})`
+                        : `${tier.nameEn} (${tier.dakshinaEn})`
+                    }
+                  >
+                    {lang === "hi"
+                      ? `${tier.nameHi} (${tier.dakshinaHi})`
+                      : `${tier.nameEn} (${tier.dakshinaEn})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <textarea
+              rows={2}
+              value={contactForm.notes}
+              onChange={(e) =>
+                setContactForm({ ...contactForm, notes: e.target.value })
+              }
+              placeholder={
+                lang === "hi"
+                  ? "संभावित तिथि या विशेष संदेश"
+                  : "Preferred date or notes"
+              }
+              className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+            />
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3 shadow-lg transition cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>{t.whatsappBooking}</span>
+            </button>
+          </form>
+        </div>
+
+        <div className="lg:col-span-6 rounded-3xl bg-[#FFF2D4] border-2 border-amber-500 p-6 sm:p-7 shadow-xl space-y-4">
+          <h2 className="text-2xl font-extrabold text-[#6E0D12]">
+            {lang === "hi" ? "श्रद्धालुओं के अनुभव" : "Devotee Reviews"}
+          </h2>
+
+          <div className="bg-[#FFFDF8] border-2 border-amber-400 rounded-2xl p-5 space-y-3">
+            <div className="flex items-center gap-1 text-amber-500">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-amber-400" />
               ))}
@@ -1067,40 +1359,35 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                setReviewIdx((p) => (p === 0 ? reviews.length - 1 : p - 1))
-              }
-              aria-label="Previous review"
-              className="w-9 h-9 rounded-full bg-[#6E0D12] text-amber-200 flex items-center justify-center hover:bg-[#4A0508] transition cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <div className="flex gap-1.5">
-              {reviews.map((r, i) => (
-                <button
-                  key={r.name}
-                  type="button"
-                  onClick={() => setReviewIdx(i)}
-                  aria-label={`Review ${i + 1}`}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    i === reviewIdx ? "w-7 bg-[#6E0D12]" : "w-2.5 bg-amber-400"
-                  }`}
-                />
-              ))}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setReviewIdx((p) => (p === 0 ? reviews.length - 1 : p - 1))
+                }
+                aria-label="Previous review"
+                className="w-9 h-9 rounded-full bg-[#6E0D12] text-amber-200 flex items-center justify-center hover:bg-[#4A0508] transition cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setReviewIdx((p) => (p === reviews.length - 1 ? 0 : p + 1))
+                }
+                aria-label="Next review"
+                className="w-9 h-9 rounded-full bg-[#6E0D12] text-amber-200 flex items-center justify-center hover:bg-[#4A0508] transition cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                setReviewIdx((p) => (p === reviews.length - 1 ? 0 : p + 1))
-              }
-              aria-label="Next review"
-              className="w-9 h-9 rounded-full bg-[#6E0D12] text-amber-200 flex items-center justify-center hover:bg-[#4A0508] transition cursor-pointer"
+            <Link
+              href="/contact"
+              className="text-xs sm:text-sm font-extrabold text-[#6E0D12] hover:underline"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              {lang === "hi" ? "संपर्क पेज खोलें →" : "Open Contact Page →"}
+            </Link>
           </div>
         </div>
       </section>
