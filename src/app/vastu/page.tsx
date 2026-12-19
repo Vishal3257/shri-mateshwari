@@ -1,658 +1,512 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Phone,
   MessageCircle,
   Compass,
-  Home,
-  Building2,
-  MapPin,
-  Sparkles,
   CheckCircle2,
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Pause,
-  Play,
-  ShieldCheck,
+  Sparkles,
+  Home,
+  Building2,
   Flame,
+  ShieldCheck,
+  MapPin,
+  Clock,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteContent } from "@/data/content";
 import TrustStrip from "@/components/TrustStrip";
 import Footer from "@/components/Footer";
 
-interface DirectionItem {
+interface DirectionZone {
   code: string;
   nameHi: string;
   nameEn: string;
   elementHi: string;
   elementEn: string;
-  bestForHi: string;
-  bestForEn: string;
+  idealHi: string;
+  idealEn: string;
   tipHi: string;
   tipEn: string;
 }
 
-const directionsData: DirectionItem[] = [
+const directionZones: DirectionZone[] = [
   {
     code: "NE",
     nameHi: "ईशान कोण (उत्तर-पूर्व)",
-    nameEn: "North-East (Ishan)",
+    nameEn: "Ishanya (North-East)",
     elementHi: "जल तत्व",
     elementEn: "Water Element",
-    bestForHi: "पूजा घर, ध्यान कक्ष, स्वच्छ जल",
-    bestForEn: "Pooja room, meditation & clean water",
-    tipHi: "यहाँ भारी सामान न रखें; नियमित दीपक व स्वच्छता रखें।",
-    tipEn: "Keep it light, clutter-free, and well-lit.",
+    idealHi: "पूजा घर, ध्यान कक्ष, बोरिंग / जल स्रोत",
+    idealEn: "Pooja room, meditation space, borewell / water",
+    tipHi: "यहाँ भारी सामान व कचरा न रखें; स्वच्छता व प्रकाश बनाए रखें।",
+    tipEn: "Keep clutter-free, bright, and free of heavy storage.",
   },
   {
     code: "E",
     nameHi: "पूर्व दिशा",
-    nameEn: "East (Purva)",
-    elementHi: "सूर्य / वायु",
-    elementEn: "Sun / Air",
-    bestForHi: "मुख्य द्वार, खिड़कियाँ, अध्ययन क्षेत्र",
-    bestForEn: "Main entrance, windows & study area",
-    tipHi: "सुबह की धूप आने दें; प्रवेश द्वार साफ व खुला रखें।",
-    tipEn: "Allow morning sunlight and keep the entrance clear.",
+    nameEn: "East Direction",
+    elementHi: "सूर्य व प्राण ऊर्जा",
+    elementEn: "Solar & Prana Energy",
+    idealHi: "मुख्य द्वार, खिड़कियाँ, अध्ययन कक्ष",
+    idealEn: "Main entrance, windows, study area",
+    tipHi: "प्रातः की धूप का मार्ग खुला रखें ताकि घर में सकारात्मकता आए।",
+    tipEn: "Keep morning sunlight unobstructed for vitality.",
   },
   {
     code: "SE",
     nameHi: "आग्नेय कोण (दक्षिण-पूर्व)",
-    nameEn: "South-East (Agneya)",
+    nameEn: "Agneya (South-East)",
     elementHi: "अग्नि तत्व",
     elementEn: "Fire Element",
-    bestForHi: "रसोई घर, विद्युत उपकरण",
-    bestForEn: "Kitchen & electrical appliances",
-    tipHi: "रसोई में पूर्व की ओर मुख कर भोजन बनाना शुभ माना जाता है।",
-    tipEn: "Facing East while cooking is traditionally preferred.",
-  },
-  {
-    code: "S",
-    nameHi: "दक्षिण दिशा",
-    nameEn: "South (Dakshin)",
-    elementHi: "पृथ्वी / स्थिरता",
-    elementEn: "Earth / Stability",
-    bestForHi: "भारी अलमारी, दीवारें, विश्राम क्षेत्र",
-    bestForEn: "Heavy storage & resting zone",
-    tipHi: "इस दिशा में खुलापन कम और स्थिरता अधिक रखना उपयोगी होता है।",
-    tipEn: "Maintain stability and avoid unnecessary openings here.",
-  },
-  {
-    code: "SW",
-    nameHi: "नैऋत्य कोण (दक्षिण-पश्चिम)",
-    nameEn: "South-West (Nairitya)",
-    elementHi: "पृथ्वी तत्व",
-    elementEn: "Earth Element",
-    bestForHi: "मुख्य शयनकक्ष, कार्यालय प्रमुख का स्थान",
-    bestForEn: "Master bedroom & leadership desk",
-    tipHi: "घर का यह भाग थोड़ा भारी व व्यवस्थित रखना संतुलन देता है।",
-    tipEn: "Keeping this zone grounded supports family stability.",
-  },
-  {
-    code: "W",
-    nameHi: "पश्चिम दिशा",
-    nameEn: "West (Paschim)",
-    elementHi: "वरुण / लाभ",
-    elementEn: "Space / Gains",
-    bestForHi: "भोजन कक्ष, बच्चों का कमरा, भंडारण",
-    bestForEn: "Dining area, kids room & storage",
-    tipHi: "व्यवस्थित अलमारी व संतुलित रोशनी लाभदायक रहती है।",
-    tipEn: "Balanced lighting and tidy storage work well here.",
-  },
-  {
-    code: "NW",
-    nameHi: "वायव्य कोण (उत्तर-पश्चिम)",
-    nameEn: "North-West (Vayavya)",
-    elementHi: "वायु तत्व",
-    elementEn: "Air Element",
-    bestForHi: "अतिथि कक्ष, तैयार माल, आवागमन",
-    bestForEn: "Guest room, movement & finished goods",
-    tipHi: "हवा के प्रवाह को खुला रखें; भारी जमाव से बचें।",
-    tipEn: "Keep ventilation open and avoid stagnant clutter.",
+    idealHi: "रसोई घर, गैस चूल्हा, इन्वर्टर / मीटर",
+    idealEn: "Kitchen, stove, electrical panels",
+    tipHi: "चूल्हे का मुख पूर्व की ओर रखें और जल स्रोत से उचित दूरी बनाए रखें।",
+    tipEn: "Face stove east and maintain proper separation from water.",
   },
   {
     code: "N",
     nameHi: "उत्तर दिशा",
-    nameEn: "North (Uttar)",
-    elementHi: "कुबेर / जल",
-    elementEn: "Prosperity / Water",
-    bestForHi: "तिजोरी, व्यापार कक्ष, खुला स्थान",
-    bestForEn: "Safe/cash zone, workspace & open space",
-    tipHi: "यहाँ साफ-सफाई और हल्कापन रखने से कार्य प्रवाह बेहतर रहता है।",
-    tipEn: "Cleanliness and openness support steady workflow.",
+    nameEn: "North Direction",
+    elementHi: "कुबेर व व्यापार प्रवाह",
+    elementEn: "Wealth & Flow",
+    idealHi: "तिजोरी, अकाउंट डेस्क, बालकनी",
+    idealEn: "Locker, accounting desk, open balcony",
+    tipHi: "तिजोरी का मुख उत्तर या पूर्व की ओर खुलने वाला रखें।",
+    tipEn: "Allow lockers to open toward north or east.",
+  },
+  {
+    code: "SW",
+    nameHi: "नैऋत्य कोण (दक्षिण-पश्चिम)",
+    nameEn: "Nairutya (South-West)",
+    elementHi: "पृथ्वी तत्व",
+    elementEn: "Earth Element",
+    idealHi: "मास्टर बेडरूम, भारी अलमारी, स्थिरता",
+    idealEn: "Master bedroom, heavy wardrobes, stability",
+    tipHi: "सबसे ऊँचा व भारी हिस्सा नैऋत्य में रखना संतुलन देता है।",
+    tipEn: "Heavier, taller mass here anchors the structure.",
+  },
+  {
+    code: "W",
+    nameHi: "पश्चिम दिशा",
+    nameEn: "West Direction",
+    elementHi: "वरुण व संचय",
+    elementEn: "Storage & Restraint",
+    idealHi: "भोजन कक्ष, बच्चों का कक्ष, स्टोर",
+    idealEn: "Dining room, kids' room, storage",
+    tipHi: "सीढ़ियाँ व ऊपरी टंकी पश्चिम या दक्षिण-पश्चिम में अनुकूल रहती हैं।",
+    tipEn: "Stairs and overhead tanks suit west or south-west.",
   },
 ];
 
-const vastuHighlights = [
+const vastuPackages = [
   {
-    badgeHi: "आवासीय वास्तु",
-    badgeEn: "Home Vastu",
-    titleHi: "घर, फ्लैट व नए भवन का वास्तु संतुलन",
-    titleEn: "Home, Flat & New Building Vastu",
-    descHi: "कमरे, रसोई, पूजा घर व प्रवेश द्वार की दिशा अनुसार सरल उपाय।",
-    descEn: "Practical placement guidance for rooms, kitchen, temple & entry.",
+    icon: Home,
+    titleHi: "आवासीय वास्तु एवं गृह प्रवेश",
+    titleEn: "Residential Vastu & Griha Pravesh",
+    descHi:
+      "नए घर या फ्लैट के नक्शे की जाँच, द्वार संतुलन, भूमि पूजन व गृह प्रवेश हवन।",
+    descEn:
+      "Floor-plan review, entrance balance, Bhoomi Pujan, and Griha Pravesh Havan.",
   },
   {
-    badgeHi: "व्यावसायिक वास्तु",
-    badgeEn: "Commercial Vastu",
-    titleHi: "दुकान, ऑफिस व फैक्ट्री परामर्श",
-    titleEn: "Shop, Office & Factory Guidance",
-    descHi: "ग्राहक प्रवाह, बैठने की दिशा व ऊर्जा संतुलन हेतु मार्गदर्शन।",
-    descEn: "Seating, cash desk, and workflow balance for businesses.",
+    icon: Building2,
+    titleHi: "व्यावसायिक एवं दुकान वास्तु",
+    titleEn: "Commercial & Shop Vastu",
+    descHi:
+      "दुकान, शोरूम, ऑफिस या फैक्ट्री में कैश काउंटर, सीटिंग व प्रवेश दिशा का मार्गदर्शन।",
+    descEn:
+      "Counter, seating, and entry alignment for shops, showrooms, offices, and units.",
   },
   {
-    badgeHi: "गृह प्रवेश हवन",
-    badgeEn: "Griha Pravesh",
-    titleHi: "वास्तु पूजन, नवग्रह व गृह शांति हवन",
-    titleEn: "Vastu Poojan & Griha Shanti Havan",
-    descHi: "नए घर में प्रवेश से पूर्व शुभ मुहूर्त, संकल्प व वैदिक पूजन।",
-    descEn: "Auspicious muhurat, sankalpa, and Vedic rites before moving in.",
+    icon: Flame,
+    titleHi: "वास्तु शांति एवं नवग्रह हवन",
+    titleEn: "Vastu Shanti & Navagraha Havan",
+    descHi:
+      "पुराने वास्तु दोष, कट/बढ़ाव या ऊर्जा असंतुलन के लिए शास्त्रसम्मत अनुष्ठान।",
+    descEn:
+      "Shastric rituals for structural cuts, extensions, or energy imbalance.",
   },
 ];
 
-const vastuFaq = [
-  {
-    qHi: "क्या वास्तु सुधार के लिए तोड़फोड़ जरूरी होती है?",
-    qEn: "Is demolition always needed for Vastu corrections?",
-    aHi: "अधिकतर मामलों में बिना तोड़फोड़ के रंग, रोशनी, दिशा संतुलन और वैदिक वास्तु पूजन के माध्यम से व्यावहारिक सुधार किए जाते हैं।",
-    aEn: "In most cases, practical adjustments with lighting, placement, colors, and Vastu Poojan are recommended without demolition.",
-  },
-  {
-    qHi: "ऑनलाइन नक्शा भेजकर वास्तु परामर्श ले सकते हैं?",
-    qEn: "Can I get Vastu guidance by sharing a floor plan online?",
-    aHi: "हाँ, दिशा चिह्नित नक्शा या कमरे की फोटो WhatsApp पर भेजकर आप परामर्श ले सकते हैं।",
-    aEn: "Yes, you can share a direction-marked floor plan or photos on WhatsApp for review.",
-  },
-  {
-    qHi: "गृह प्रवेश से पहले वास्तु पूजा कब करानी चाहिए?",
-    qEn: "When should Vastu Poojan be scheduled before Griha Pravesh?",
-    aHi: "पंचांग अनुसार शुभ मुहूर्त और निर्माण कार्य पूरा होने के बाद, गृह प्रवेश के समय वास्तु पूजन व हवन उत्तम माना जाता है।",
-    aEn: "It is typically scheduled as per Panchang muhurat once construction is ready and before moving in.",
-  },
-];
+const nonDemolitionRemedies = {
+  hi: [
+    "बिना तोड़फोड़ के दिशा संतुलन — रंग, प्रकाश और स्थान परिवर्तन को प्राथमिकता।",
+    "यंत्र स्थापना व संकल्प — वास्तु यंत्र, स्वस्तिक व पंचधातु उपायों का उचित स्थान।",
+    "मुख्य द्वार व देहरी शुद्धि — तोरण, रंगोली और सात्विक ऊर्जा का संरक्षण।",
+    "ऑनलाइन नक्शा/वीडियो समीक्षा — दूरस्थ शहरों के लिए कॉल व WhatsApp पर परामर्श।",
+  ],
+  en: [
+    "Non-demolition balance first — color, lighting, and layout adjustments.",
+    "Yantra placement & sankalpa — proper positioning of Vastu yantras.",
+    "Threshold purity — toran, rangoli, and calm household energy.",
+    "Remote plan & video review — consultation via call and WhatsApp.",
+  ],
+};
 
 export default function VastuPage() {
   const { lang } = useLanguage();
   const t = siteContent[lang];
 
-  const [bannerImgSrc, setBannerImgSrc] = useState("/images/about-bg.jpg");
-  const [dirIdx, setDirIdx] = useState(0);
-  const [autoDir, setAutoDir] = useState(true);
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [selectedZoneIdx, setSelectedZoneIdx] = useState(0);
+  const [yantraImgSrc, setYantraImgSrc] = useState(
+    "/images/vastu/vastu-yantra.jpg"
+  );
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    state: "राजस्थान",
+    city: "",
+    propertyType: "घर / मकान (Residential)",
+    notes: "",
+  });
 
-  useEffect(() => {
-    if (!autoDir) return;
-    const timer = window.setInterval(() => {
-      setDirIdx((prev) => (prev + 1) % directionsData.length);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [autoDir]);
+  const activeZone = directionZones[selectedZoneIdx];
+  const whatsappBase = `https://wa.me/${t.whatsappNumber}?text=`;
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % vastuHighlights.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const currentDir = directionsData[dirIdx];
-  const whatsappUrl =
-    `https://wa.me/${t.whatsappNumber}?text=` +
+  const headerWhatsappUrl =
+    whatsappBase +
     encodeURIComponent(
       lang === "hi"
-        ? `नमस्ते आचार्य जी, मुझे वास्तु परामर्श / गृह प्रवेश पूजा (${currentDir.nameHi}) के बारे में जानकारी चाहिए।`
-        : `Namaste Acharya Ji, I would like Vastu / Griha Pravesh guidance (${currentDir.nameEn}).`
+        ? "नमस्ते आचार्य जी, मुझे वास्तु परामर्श, नक्शा समीक्षा या गृह प्रवेश हवन की बुकिंग करनी है।"
+        : "Namaste Acharya Ji, I would like to book Vastu consultation, plan review, or Griha Pravesh."
     );
 
-  const vastuServices = [
-    {
-      icon: Home,
-      title: lang === "hi" ? "आवासीय वास्तु" : "Residential Vastu",
-      desc:
-        lang === "hi"
-          ? "नया मकान, फ्लैट, रसोई, पूजा घर व शयनकक्ष के लिए सटीक दिशा मार्गदर्शन।"
-          : "Directional guidance for homes, flats, kitchens, temples & bedrooms.",
-    },
-    {
-      icon: Building2,
-      title: lang === "hi" ? "व्यावसायिक वास्तु" : "Commercial Vastu",
-      desc:
-        lang === "hi"
-          ? "दुकान, ऑफिस, गोदाम व फैक्ट्री के लिए नक्शा विश्लेषण और ऊर्जा संतुलन।"
-          : "Layout review and energy balancing for shops, offices & factories.",
-    },
-    {
-      icon: Compass,
-      title: lang === "hi" ? "प्लॉट व नक्शा चयन" : "Plot & Layout Review",
-      desc:
-        lang === "hi"
-          ? "नया प्लॉट खरीदने या निर्माण शुरू करने से पहले वास्तु अनुसार नक्शा जाँच।"
-          : "Pre-construction plot evaluation and floor plan review.",
-    },
-    {
-      icon: Flame,
-      title: lang === "hi" ? "वास्तु पूजन एवं हवन" : "Vastu Poojan & Havan",
-      desc:
-        lang === "hi"
-          ? "भूमि पूजन, द्वार स्थापना, गृह शांति व नवग्रह हवन अनुष्ठान।"
-          : "Bhoomi Pujan, Griha Shanti, and Navagraha havan rituals.",
-    },
-  ];
+  const zoneWhatsappUrl =
+    whatsappBase +
+    encodeURIComponent(
+      lang === "hi"
+        ? `नमस्ते आचार्य जी, मुझे ${activeZone.nameHi} (${activeZone.idealHi}) के वास्तु उपाय हेतु मार्गदर्शन चाहिए।`
+        : `Namaste Acharya Ji, I need Vastu guidance for ${activeZone.nameEn} (${activeZone.idealEn}).`
+    );
 
-  const steps = [
-    {
-      num: "01",
-      title: lang === "hi" ? "नक्शा / फोटो साझा करें" : "Share Plan / Photos",
-      desc:
-        lang === "hi"
-          ? "WhatsApp पर घर/दुकान का नक्शा व दिशा विवरण भेजें।"
-          : "Send your floor plan and directions via WhatsApp.",
-    },
-    {
-      num: "02",
-      title: lang === "hi" ? "दिशा एवं दोष विश्लेषण" : "Directional Analysis",
-      desc:
-        lang === "hi"
-          ? "ईशान, आग्नेय, नैऋत्य व मुख्य द्वार की जाँच की जाती है।"
-          : "Key zones and main entrance alignment are reviewed.",
-    },
-    {
-      num: "03",
-      title: lang === "hi" ? "सरल वास्तु उपाय" : "Practical Remedies",
-      desc:
-        lang === "hi"
-          ? "बिना अनावश्यक तोड़फोड़ के व्यावहारिक सुझाव।"
-          : "Balanced suggestions without unnecessary demolition.",
-    },
-    {
-      num: "04",
-      title: lang === "hi" ? "वास्तु शांति पूजन" : "Vastu Shanti Poojan",
-      desc:
-        lang === "hi"
-          ? "शुभ मुहूर्त अनुसार गृह प्रवेश व संकल्प हवन।"
-          : "Scheduled Griha Pravesh and sankalpa havan.",
-    },
-  ];
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines = [
+      "नमस्ते आचार्य जी, वास्तु पेज से परामर्श अनुरोध:",
+      `नाम: ${form.name || "-"}`,
+      `मोबाइल: ${form.phone || "-"}`,
+      `राज्य: ${form.state || "-"}`,
+      `शहर: ${form.city || "-"}`,
+      `प्रकार: ${form.propertyType}`,
+      `विवरण: ${form.notes || "-"}`,
+    ];
+    window.open(
+      whatsappBase + encodeURIComponent(lines.join("\n")),
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7]">
-      {/* HERO BANNER — UNCROPPED ON MOBILE, ROYAL OVERLAY ON DESKTOP */}
-      <section className="relative w-full border-b-4 border-amber-500 bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] overflow-x-clip">
-        <div className="relative w-full lg:aspect-[21/9] bg-[#3B0407]">
-          <img
-            src={bannerImgSrc}
-            alt={`${t.brandName} — वास्तु शास्त्र`}
-            onError={() => setBannerImgSrc("/images/hero-banner.jpg")}
-            className="w-full max-w-full h-auto lg:h-full object-contain lg:object-cover lg:object-center block"
-          />
-
-          <div
-            className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#260204]/85 via-[#4A0508]/50 to-transparent pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {/* Desktop Overlay */}
-          <div className="hidden lg:flex absolute inset-0 items-center px-8">
-            <div className="max-w-2xl space-y-3 text-amber-50">
-              <div className="inline-flex items-center gap-2 bg-[#2B0204]/90 border border-amber-400/70 px-4 py-1 rounded-full text-xs font-bold text-amber-200">
-                <Compass className="w-3.5 h-3.5 text-amber-300" />
-                <span>
-                  {t.brandName} • {t.brandSub}
-                </span>
-              </div>
-
-              <h1 className="text-4xl xl:text-5xl font-extrabold text-amber-200 leading-tight [text-shadow:_0_2px_12px_rgba(0,0,0,0.9)]">
-                {lang === "hi" ? "वास्तु शास्त्र" : "Vastu Shastra"}
-                <span className="block text-xl xl:text-2xl text-amber-300 mt-1">
-                  {lang === "hi"
-                    ? "सुख, समृद्धि और सकारात्मक ऊर्जा का मार्ग"
-                    : "Path of Peace, Prosperity & Balanced Energy"}
-                </span>
-              </h1>
-
-              <p className="text-sm xl:text-base text-amber-100 leading-relaxed [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)]">
-                {t.acharyaName} • {t.acharyaRole} • {t.fatherLine}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-2 bg-[#7A0C12] hover:bg-[#5A080C] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-amber-300 shadow-lg transition"
-                >
-                  <Phone className="w-4 h-4 text-amber-300" />
-                  <span>{t.callNow}</span>
-                </a>
-
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-green-200 shadow-lg transition"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>{t.whatsappBooking}</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Stacked Hero Content (Photo stays 100% clear above) */}
-        <div className="lg:hidden px-3 py-5 text-center space-y-2.5 bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50">
-          <div className="inline-flex items-center gap-1.5 bg-[#2B0204]/85 border border-amber-400/70 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200">
-            <Compass className="w-3.5 h-3.5 text-amber-300" />
-            <span>{t.brandName}</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-amber-200">
-            {lang === "hi" ? "वास्तु शास्त्र" : "Vastu Shastra"}
-          </h1>
-
-          <p className="text-xs sm:text-sm font-bold text-amber-100">
-            {lang === "hi"
-              ? "सुख, समृद्धि और सकारात्मक ऊर्जा का मार्ग"
-              : "Path of Peace, Prosperity & Balanced Energy"}
-          </p>
-
-          <p className="text-[11px] text-amber-200/90 font-semibold">
-            {t.acharyaName} • {t.acharyaRole}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 max-w-xs mx-auto pt-1">
-            <a
-              href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-              className="inline-flex items-center justify-center gap-2 bg-[#7A0C12] text-white font-bold text-sm px-4 py-2.5 rounded-full border-2 border-amber-300"
-            >
-              <Phone className="w-4 h-4 text-amber-300" />
-              <span>{t.callNow}</span>
-            </a>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#16A34A] text-white font-bold text-sm px-4 py-2.5 rounded-full border-2 border-green-200"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{t.whatsappBooking}</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Auto Highlight Slider Bar */}
-        <div className="bg-[#3B0407] border-t-2 border-amber-400/70 px-3 py-2.5">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-amber-100">
-            <button
-              type="button"
-              onClick={() =>
-                setSlideIdx((p) =>
-                  p === 0 ? vastuHighlights.length - 1 : p - 1
-                )
-              }
-              aria-label="Previous highlight"
-              className="w-7 h-7 rounded-full bg-[#6E0D12] border border-amber-400/60 flex items-center justify-center shrink-0 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <div className="flex-1 min-w-0 text-center px-1">
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="text-[10px] font-bold bg-amber-400 text-[#3B0407] px-2 py-0.5 rounded-full">
-                  {lang === "hi"
-                    ? vastuHighlights[slideIdx].badgeHi
-                    : vastuHighlights[slideIdx].badgeEn}
-                </span>
-                <span className="text-xs sm:text-sm font-extrabold text-amber-200">
-                  {lang === "hi"
-                    ? vastuHighlights[slideIdx].titleHi
-                    : vastuHighlights[slideIdx].titleEn}
-                </span>
-              </div>
-              <p className="text-[11px] text-amber-100/90 mt-0.5">
+      {/* CLEAN ROYAL-EDITORIAL VASTU MASTHEAD (NO FACE/TEMPLE BANNER) */}
+      <section className="w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#650A0F] to-[#2B0204] text-amber-50">
+        <div className="max-w-7xl mx-auto px-4 py-9 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 bg-black/35 border border-amber-400/60 px-3.5 py-1 rounded-full text-xs font-bold text-amber-200">
+              <Compass className="w-3.5 h-3.5 text-amber-300" />
+              <span>
                 {lang === "hi"
-                  ? vastuHighlights[slideIdx].descHi
-                  : vastuHighlights[slideIdx].descEn}
-              </p>
+                  ? "वास्तु शास्त्र • दिशा व ऊर्जा संतुलन"
+                  : "Vastu Shastra • Direction & Energy Balance"}
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setSlideIdx((p) => (p + 1) % vastuHighlights.length)
-              }
-              aria-label="Next highlight"
-              className="w-7 h-7 rounded-full bg-[#6E0D12] border border-amber-400/60 flex items-center justify-center shrink-0 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-amber-200 leading-tight">
+              {lang === "hi"
+                ? "वास्तु शास्त्र एवं गृह शांति"
+                : "Vastu Shastra & Griha Shanti"}
+            </h1>
+
+            <p className="text-sm sm:text-base text-amber-100/95 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              {lang === "hi"
+                ? "आचार्य वशिष्ठ संजयनिवास तिवारी के मार्गदर्शन में घर, प्लॉट, दुकान व प्रतिष्ठान के लिए शास्त्रसम्मत वास्तु परामर्श, बिना तोड़फोड़ उपाय और गृह प्रवेश अनुष्ठान।"
+                : "Shastric Vastu consultation, non-demolition remedies, and Griha Pravesh rituals for homes, plots, shops, and commercial spaces."}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-amber-200/90">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-amber-300" />
+                {t.address}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-amber-300" />
+                7:00 AM – 9:00 PM
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+              <a
+                href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 bg-[#9B1C1C] hover:bg-[#7A0C12] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-amber-300 shadow-lg transition active:scale-[0.98]"
+              >
+                <Phone className="w-4 h-4 text-amber-300" />
+                <span>{t.callNow}</span>
+              </a>
+
+              <a
+                href={headerWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-green-200 shadow-lg transition active:scale-[0.98]"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappBooking}</span>
+              </a>
+
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#3B0407] font-extrabold text-sm px-5 py-2.5 rounded-full shadow-lg transition"
+              >
+                <span>{lang === "hi" ? "हवन पैकेज" : "Havan Tiers"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* YANTRA SHOWCASE FRAME (NO CROPPING) */}
+          <div className="lg:col-span-5">
+            <div className="max-w-sm mx-auto rounded-3xl bg-[#FFFDF8] border-2 border-amber-400 p-4 shadow-2xl transition duration-300 hover:-translate-y-1">
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-white border border-amber-300 flex items-center justify-center p-2">
+                <img
+                  src={yantraImgSrc}
+                  alt={
+                    lang === "hi"
+                      ? "वास्तु एवं ग्रह संतुलन यंत्र"
+                      : "Vastu & Planetary Balance Yantra"
+                  }
+                  onError={() => setYantraImgSrc("/images/logo.jpg")}
+                  className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
+                />
+              </div>
+              <div className="pt-3 text-center">
+                <p className="text-xs sm:text-sm font-extrabold text-[#6E0D12]">
+                  {lang === "hi"
+                    ? "वास्तु एवं दिशा संतुलन यंत्र"
+                    : "Vastu & Directional Balance Yantra"}
+                </p>
+                <p className="text-[11px] text-[#4A0508] font-semibold">
+                  {lang === "hi"
+                    ? "संकल्प व स्थान अनुसार पूजन"
+                    : "Consecrated by direction & sankalpa"}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-5 py-10 w-full space-y-12">
-        {/* INTERACTIVE 8-DIRECTION CHAKRA WITH AUTO-ROTATE */}
-        <section className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500 p-5 sm:p-7 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[#6E0D12]">
-                <Compass className="w-6 h-6 text-amber-600 motion-safe:animate-pulse" />
-                <h2 className="text-xl sm:text-2xl font-extrabold">
-                  {lang === "hi" ? "दिशा एवं ऊर्जा चक्र" : "Direction & Energy Wheel"}
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setAutoDir((p) => !p)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#FFF2D4] text-[#6E0D12] px-3 py-1 rounded-full border border-amber-400 cursor-pointer"
-              >
-                {autoDir ? (
-                  <>
-                    <Pause className="w-3 h-3" />
-                    <span>{lang === "hi" ? "ऑटो चालू" : "Auto"}</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3 h-3" />
-                    <span>{lang === "hi" ? "रुका है" : "Paused"}</span>
-                  </>
-                )}
-              </button>
+        {/* INTERACTIVE COMPASS / DIRECTION EXPLORER */}
+        <section className="rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-lg space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase text-amber-800">
+                {lang === "hi" ? "इंटरैक्टिव दिशा चक्र" : "INTERACTIVE COMPASS"}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+                {lang === "hi"
+                  ? "दिशाओं के अनुसार वास्तु नियम"
+                  : "Directional Vastu Guidelines"}
+              </h2>
             </div>
-
-            <p className="text-xs sm:text-sm text-[#4A0508]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#FFF2D4] text-[#6E0D12] border border-amber-400 px-3.5 py-1.5 rounded-full w-fit">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               {lang === "hi"
-                ? "किसी भी दिशा पर क्लिक करें और उसका तत्व, उपयुक्त उपयोग व वास्तु सुझाव जानें।"
-                : "Select any direction to inspect its element, ideal use, and Vastu tip."}
-            </p>
-
-            <div className="grid grid-cols-4 gap-2 pt-1">
-              {directionsData.map((d, i) => {
-                const active = i === dirIdx;
-                return (
-                  <button
-                    key={d.code}
-                    type="button"
-                    onClick={() => {
-                      setAutoDir(false);
-                      setDirIdx(i);
-                    }}
-                    className={`py-2.5 rounded-xl font-extrabold text-sm border-2 transition-all cursor-pointer ${
-                      active
-                        ? "bg-[#6E0D12] text-amber-200 border-amber-400 shadow-lg scale-[1.03]"
-                        : "bg-[#FFF8E7] text-[#4A0508] border-amber-400/70 hover:bg-amber-100"
-                    }`}
-                  >
-                    {d.code}
-                  </button>
-                );
-              })}
-            </div>
+                ? "किसी भी दिशा पर क्लिक करें"
+                : "Click any direction to inspect"}
+            </span>
           </div>
 
-          <div className="lg:col-span-7 rounded-2xl bg-gradient-to-r from-[#3B0407] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-6 shadow-xl space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold bg-amber-400 text-[#3B0407] px-3 py-1 rounded-full">
-                {currentDir.code} •{" "}
-                {lang === "hi" ? currentDir.elementHi : currentDir.elementEn}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {directionZones.map((zone, idx) => {
+              const active = idx === selectedZoneIdx;
+              return (
+                <button
+                  key={zone.code}
+                  type="button"
+                  onClick={() => setSelectedZoneIdx(idx)}
+                  className={`rounded-2xl p-4 border-2 text-center transition-all duration-200 cursor-pointer ${
+                    active
+                      ? "bg-[#6E0D12] text-amber-200 border-amber-400 shadow-lg -translate-y-1"
+                      : "bg-[#FFF8E7] text-[#4A0508] border-amber-400/80 hover:border-[#6E0D12]"
+                  }`}
+                >
+                  <span className="block text-xl font-extrabold">{zone.code}</span>
+                  <span className="block text-[11px] font-bold mt-1 leading-snug">
+                    {lang === "hi" ? zone.nameHi : zone.nameEn}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-8 space-y-2">
+              <span className="inline-block text-[11px] font-extrabold bg-amber-400 text-[#3B0407] px-3 py-0.5 rounded-full">
+                {lang === "hi" ? activeZone.elementHi : activeZone.elementEn}
               </span>
-              <span className="text-xs text-amber-200 font-semibold">
-                {lang === "hi" ? "पिड़ावा, राजस्थान" : "Pidawa, Rajasthan"}
-              </span>
-            </div>
-
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-amber-200">
-              {lang === "hi" ? currentDir.nameHi : currentDir.nameEn}
-            </h3>
-
-            <div className="space-y-2 text-sm text-amber-100">
-              <p className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-1" />
-                <span>
-                  <strong>
-                    {lang === "hi" ? "उपयुक्त:" : "Best suited for:"}
-                  </strong>{" "}
-                  {lang === "hi" ? currentDir.bestForHi : currentDir.bestForEn}
-                </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
+                {lang === "hi" ? activeZone.nameHi : activeZone.nameEn}
+              </h3>
+              <p className="text-xs sm:text-sm text-amber-100">
+                <strong>{lang === "hi" ? "उपयुक्त उपयोग:" : "Ideal For:"}</strong>{" "}
+                {lang === "hi" ? activeZone.idealHi : activeZone.idealEn}
               </p>
-              <p className="flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-amber-300 shrink-0 mt-1" />
-                <span>
-                  <strong>{lang === "hi" ? "वास्तु सुझाव:" : "Vastu tip:"}</strong>{" "}
-                  {lang === "hi" ? currentDir.tipHi : currentDir.tipEn}
-                </span>
+              <p className="text-xs sm:text-sm text-amber-200/95">
+                <strong>{lang === "hi" ? "सुझाव:" : "Guidance:"}</strong>{" "}
+                {lang === "hi" ? activeZone.tipHi : activeZone.tipEn}
               </p>
             </div>
-
-            <div className="pt-2">
+            <div className="lg:col-span-4 flex lg:justify-end">
               <a
-                href={whatsappUrl}
+                href={zoneWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow transition"
+                className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg transition"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>
-                  {lang === "hi"
-                    ? "इस दिशा पर परामर्श लें"
-                    : "Consult on This Direction"}
+                  {lang === "hi" ? "इस दिशा पर पूछें" : "Ask About Zone"}
                 </span>
               </a>
             </div>
           </div>
         </section>
 
-        {/* VASTU SERVICES GRID */}
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-              {lang === "hi" ? "प्रमुख वास्तु सेवाएँ" : "Core Vastu Services"}
-            </h2>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-1 text-sm font-extrabold text-[#6E0D12] hover:underline"
-            >
-              <span>
-                {lang === "hi" ? "पूजा व हवन सेवाएँ देखें" : "View Pooja & Havan"}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {vastuServices.map((s) => {
-              const Icon = s.icon;
-              return (
-                <div
-                  key={s.title}
-                  className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all space-y-2.5"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center border border-amber-400">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-extrabold text-[#6E0D12]">
-                    {s.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
-                    {s.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 4-STEP VASTU PROCESS */}
-        <section className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#750E13] to-[#4A0508] text-amber-50 p-6 sm:p-8 border-2 border-amber-400 shadow-xl space-y-5">
-          <div className="flex items-center justify-center gap-2 text-amber-300">
-            <ShieldCheck className="w-6 h-6" />
-            <h2 className="text-xl sm:text-2xl font-extrabold text-center">
-              {lang === "hi"
-                ? "वास्तु परामर्श की 4-चरणीय प्रक्रिया"
-                : "4-Step Vastu Consultation Process"}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {steps.map((st) => (
+        {/* VASTU CONSULTATION PACKAGES */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {vastuPackages.map((pkg) => {
+            const Icon = pkg.icon;
+            return (
               <div
-                key={st.num}
-                className="rounded-xl bg-[#3B0407]/85 border border-amber-400/50 p-4 space-y-1.5"
+                key={pkg.titleEn}
+                className="group rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 hover:border-[#6E0D12] p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 space-y-3"
               >
-                <span className="text-xs font-extrabold text-amber-300">
-                  STEP {st.num}
-                </span>
-                <h3 className="text-base font-extrabold text-amber-100">
-                  {st.title}
+                <div className="w-11 h-11 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-lg font-extrabold text-[#6E0D12]">
+                  {lang === "hi" ? pkg.titleHi : pkg.titleEn}
                 </h3>
-                <p className="text-xs text-amber-100/90 leading-relaxed">
-                  {st.desc}
+                <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                  {lang === "hi" ? pkg.descHi : pkg.descEn}
                 </p>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </section>
 
-        {/* FAQ ACCORDION */}
-        <section className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500 p-5 sm:p-7 shadow-lg space-y-4">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-            {lang === "hi" ? "वास्तु से जुड़े सामान्य प्रश्न" : "Vastu FAQs"}
-          </h2>
-          <div className="space-y-2.5">
-            {vastuFaq.map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={faq.qEn}
-                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] overflow-hidden"
+        {/* NON-DEMOLITION REMEDIES + ENQUIRY FORM */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 rounded-3xl bg-[#4A0508] text-amber-50 border-2 border-amber-400 p-6 shadow-xl space-y-4">
+            <div className="flex items-center gap-2 text-amber-300">
+              <ShieldCheck className="w-5 h-5" />
+              <h2 className="text-lg sm:text-xl font-extrabold text-amber-200">
+                {lang === "hi"
+                  ? "बिना तोड़फोड़ वास्तु उपाय"
+                  : "Non-Demolition Remedies"}
+              </h2>
+            </div>
+            <ul className="space-y-3">
+              {nonDemolitionRemedies[lang].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-amber-100 leading-relaxed"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left font-extrabold text-sm text-[#4A0508] cursor-pointer"
-                  >
-                    <span>{lang === "hi" ? faq.qHi : faq.qEn}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#6E0D12] shrink-0 transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-3.5 text-xs sm:text-sm text-[#3A190C] border-t border-amber-300/70 pt-2">
-                      {lang === "hi" ? faq.aHi : faq.aEn}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 shadow-lg space-y-4">
+            <h2 className="text-xl font-extrabold text-[#6E0D12]">
+              {lang === "hi"
+                ? "वास्तु परामर्श एवं नक्शा समीक्षा"
+                : "Vastu Consultation Request"}
+            </h2>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder={lang === "hi" ? "आपका नाम *" : "Your Name *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder={lang === "hi" ? "मोबाइल नंबर *" : "Mobile Number *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  placeholder={lang === "hi" ? "राज्य *" : "State *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder={lang === "hi" ? "शहर *" : "City *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <select
+                  value={form.propertyType}
+                  onChange={(e) =>
+                    setForm({ ...form, propertyType: e.target.value })
+                  }
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                >
+                  <option value="घर / मकान (Residential)">
+                    {lang === "hi" ? "घर / मकान" : "Home / House"}
+                  </option>
+                  <option value="प्लॉट / ज़मीन (Plot)">
+                    {lang === "hi" ? "प्लॉट / ज़मीन" : "Plot / Land"}
+                  </option>
+                  <option value="दुकान / शोरूम (Shop)">
+                    {lang === "hi" ? "दुकान / शोरूम" : "Shop / Showroom"}
+                  </option>
+                  <option value="फैक्ट्री / ऑफिस (Office)">
+                    {lang === "hi" ? "फैक्ट्री / ऑफिस" : "Factory / Office"}
+                  </option>
+                </select>
+              </div>
+              <textarea
+                rows={2}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder={
+                  lang === "hi"
+                    ? "मुख्य द्वार की दिशा या विशेष समस्या लिखें"
+                    : "Entrance direction or specific issue"
+                }
+                className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3 shadow transition cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappBooking}</span>
+              </button>
+            </form>
           </div>
         </section>
       </main>
