@@ -33,6 +33,15 @@ interface DirectionZone {
   tipEn: string;
 }
 
+interface VastuPaintingItem {
+  dirHi: string;
+  dirEn: string;
+  picHi: string;
+  picEn: string;
+  benefitHi: string;
+  benefitEn: string;
+}
+
 const directionZones: DirectionZone[] = [
   {
     code: "NE",
@@ -99,6 +108,68 @@ const directionZones: DirectionZone[] = [
     idealEn: "Dining room, kids' room, storage",
     tipHi: "सीढ़ियाँ व ऊपरी टंकी पश्चिम या दक्षिण-पश्चिम में अनुकूल रहती हैं।",
     tipEn: "Stairs and overhead tanks suit west or south-west.",
+  },
+];
+
+const vastuPaintings: VastuPaintingItem[] = [
+  {
+    dirHi: "पूर्व दिशा (East)",
+    dirEn: "East",
+    picHi: "उगता हुआ सूर्य (Rising Sun)",
+    picEn: "Rising Sun Painting",
+    benefitHi:
+      "आत्मविश्वास, आरोग्य, मान-सम्मान और नई शुरुआत के लिए शुभ माना जाता है।",
+    benefitEn:
+      "Traditionally associated with vitality, confidence, and fresh beginnings.",
+  },
+  {
+    dirHi: "उत्तर दिशा (North)",
+    dirEn: "North",
+    picHi: "बहता हुआ पानी / झरना या कुबेर जी",
+    picEn: "Flowing Waterfall / Kuber",
+    benefitHi:
+      "आर्थिक प्रवाह, व्यापारिक अवसर और मानसिक शीतलता से जोड़ा जाता है।",
+    benefitEn:
+      "Often linked with financial flow, opportunities, and calm focus.",
+  },
+  {
+    dirHi: "दक्षिण दिशा (South)",
+    dirEn: "South",
+    picHi: "7 दौड़ते हुए सफेद घोड़े (Seven Horses)",
+    picEn: "7 Running White Horses",
+    benefitHi:
+      "करियर में गति, प्रगति और यश-कीर्ति के लिए उपयुक्त माना जाता है।",
+    benefitEn:
+      "Commonly chosen to symbolize momentum, growth, and recognition.",
+  },
+  {
+    dirHi: "दक्षिण-पश्चिम (South-West)",
+    dirEn: "South-West",
+    picHi: "पारिवारिक तस्वीर / ऊँचे पहाड़",
+    picEn: "Family Portrait / Mountains",
+    benefitHi:
+      "रिश्तों में स्थिरता, भरोसा और परिवार के आपसी बंधन को मजबूत करता है।",
+    benefitEn: "Supports stability, trust, and strong family bonds.",
+  },
+  {
+    dirHi: "उत्तर-पूर्व (North-East)",
+    dirEn: "North-East",
+    picHi: "माँ सरस्वती / शांत ध्यान या मंदिर दृश्य",
+    picEn: "Goddess Saraswati / Meditation",
+    benefitHi:
+      "एकाग्रता, पढ़ाई, स्पष्ट निर्णय और आध्यात्मिक शांति के लिए अच्छा माना जाता है।",
+    benefitEn:
+      "Favored for focus, learning, clarity, and spiritual peace.",
+  },
+  {
+    dirHi: "बेडरूम (Bedroom)",
+    dirEn: "Bedroom",
+    picHi: "राधा-कृष्ण / हंसों का जोड़ा",
+    picEn: "Radha-Krishna / Pair of Swans",
+    benefitHi:
+      "दाम्पत्य जीवन में प्रेम, सामंजस्य और मधुरता बनाए रखने में सहायक।",
+    benefitEn:
+      "Associated with harmony, affection, and mutual understanding.",
   },
 ];
 
@@ -203,7 +274,7 @@ export default function VastuPage() {
 
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7]">
-      {/* CLEAN ROYAL-EDITORIAL VASTU MASTHEAD (NO FACE/TEMPLE BANNER) */}
+      {/* CLEAN ROYAL-EDITORIAL VASTU MASTHEAD */}
       <section className="w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#650A0F] to-[#2B0204] text-amber-50">
         <div className="max-w-7xl mx-auto px-4 py-9 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
@@ -268,7 +339,6 @@ export default function VastuPage() {
             </div>
           </div>
 
-          {/* YANTRA SHOWCASE FRAME (NO CROPPING) */}
           <div className="lg:col-span-5">
             <div className="max-w-sm mx-auto rounded-3xl bg-[#FFFDF8] border-2 border-amber-400 p-4 shadow-2xl transition duration-300 hover:-translate-y-1">
               <div className="relative aspect-square rounded-2xl overflow-hidden bg-white border border-amber-300 flex items-center justify-center p-2">
@@ -375,6 +445,57 @@ export default function VastuPage() {
                 </span>
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* VASTU PAINTINGS & DIRECTIONS GUIDE */}
+        <section className="space-y-5">
+          <div>
+            <span className="text-[11px] font-bold uppercase text-amber-800">
+              {lang === "hi" ? "तस्वीरें एवं दिशा गाइड" : "VASTU PAINTINGS & ART"}
+            </span>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+              {lang === "hi"
+                ? "कौन-सी तस्वीर किस दिशा में लगाएँ और इसके लाभ"
+                : "Which Pictures to Place in Each Direction & Benefits"}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4A0508] mt-1">
+              {lang === "hi"
+                ? "वास्तु शास्त्र के अनुसार घर या ऑफिस में सही चित्र सकारात्मक ऊर्जा और संतुलन बढ़ाने में सहायक होते हैं।"
+                : "According to Vastu traditions, appropriate artwork is generally believed to support harmony and positive energy."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {vastuPaintings.map((item) => (
+              <div
+                key={item.picEn}
+                className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] p-5 shadow-sm hover:shadow-lg transition space-y-2"
+              >
+                <span className="inline-block text-[10px] font-extrabold bg-[#6E0D12] text-amber-200 px-3 py-0.5 rounded-full">
+                  {lang === "hi" ? item.dirHi : item.dirEn}
+                </span>
+                <h3 className="text-base font-extrabold text-[#6E0D12]">
+                  {lang === "hi" ? item.picHi : item.picEn}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                  {lang === "hi" ? item.benefitHi : item.benefitEn}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-2">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#6E0D12]">
+              {lang === "hi"
+                ? "किन तस्वीरों को लगाने से बचना चाहिए?"
+                : "Pictures Generally Avoided in Vastu"}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+              {lang === "hi"
+                ? "डूबता हुआ सूरज, युद्ध या हिंसा के दृश्य, काँटेदार पौधे, सूखे/उजड़े पेड़, रुदन करते चेहरे या टूटी हुई नाव जैसी तस्वीरें आमतौर पर नकारात्मक ऊर्जा से जोड़ी जाती हैं।"
+                : "Artwork depicting a setting sun, battle scenes, thorny plants, withered trees, weeping faces, or sinking ships is generally avoided in traditional Vastu."}
+            </p>
           </div>
         </section>
 
