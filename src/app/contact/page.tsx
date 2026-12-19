@@ -14,6 +14,10 @@ import {
   Sparkles,
   ArrowRight,
   ShieldCheck,
+  Navigation,
+  Train,
+  Plane,
+  Car,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteContent } from "@/data/content";
@@ -37,6 +41,36 @@ const kathaOptions = {
     "Shri Satyanarayan Katha",
   ],
 };
+
+const travelRoutes = [
+  {
+    icon: Car,
+    titleHi: "सड़क मार्ग (Road)",
+    titleEn: "By Road",
+    descHi:
+      "पिड़ावा (झालावाड़) से नलखेड़ा माँ बगलामुखी मंदिर लगभग 35–45 किमी (लगभग 1 घंटा)। कोटा, उज्जैन व इंदौर से नियमित बस/टैक्सी उपलब्ध।",
+    descEn:
+      "Maa Baglamukhi Mandir in Nalkheda is roughly 35–45 km (~1 hr) from Pidawa, with road access from Kota, Ujjain, and Indore.",
+  },
+  {
+    icon: Train,
+    titleHi: "रेल मार्ग (Rail)",
+    titleEn: "By Train",
+    descHi:
+      "निकटतम प्रमुख जंक्शन कोटा, उज्जैन व नागदा हैं; वहाँ से बस या निजी वाहन द्वारा पिड़ावा/नलखेड़ा पहुँचा जा सकता है।",
+    descEn:
+      "Nearby rail hubs include Kota, Ujjain, and Nagda, connected onward by bus or cab.",
+  },
+  {
+    icon: Plane,
+    titleHi: "हवाई मार्ग (Air)",
+    titleEn: "By Air",
+    descHi:
+      "निकटतम हवाई अड्डे इंदौर (देवी अहिल्याबाई होल्कर) व जयपुर हैं; वहाँ से सड़क मार्ग द्वारा यात्रा की जा सकती है।",
+    descEn:
+      "Nearest airports are Indore and Jaipur, followed by onward road travel.",
+  },
+];
 
 export default function ContactPage() {
   const { lang } = useLanguage();
@@ -69,6 +103,14 @@ export default function ContactPage() {
   const mapsQueryUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     "56 Darwaja Pidawa Jhalawar Rajasthan 326034"
   )}`;
+
+  const nalkhedaMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    "Maa Baglamukhi Mandir Nalkheda Agar Malwa Madhya Pradesh"
+  )}`;
+
+  const embedMapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
+    "Maa Baglamukhi Mandir Nalkheda Madhya Pradesh"
+  )}&output=embed`;
 
   const handleCopy = async (value: string) => {
     try {
@@ -113,7 +155,7 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7]">
-      {/* CLEAN ROYAL-EDITORIAL CONTACT MASTHEAD (NO FACE/TEMPLE BANNER) */}
+      {/* CLEAN ROYAL-EDITORIAL CONTACT MASTHEAD */}
       <section className="w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#650A0F] to-[#2B0204] text-amber-50">
         <div className="max-w-7xl mx-auto px-4 py-9 sm:py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-3xl">
@@ -165,278 +207,366 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-5 py-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* BOOKING FORM */}
-        <section className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-xl space-y-5">
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase text-amber-800">
-              {lang === "hi" ? "संकल्प व तिथि अनुरोध" : "SANKALPA & DATE REQUEST"}
-            </span>
-            <h2 className="text-2xl font-extrabold text-[#6E0D12]">
-              {lang === "hi"
-                ? "पूजा, हवन, कथा या वास्तु बुकिंग फॉर्म"
-                : "Pooja, Havan, Katha & Vastu Booking Form"}
-            </h2>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input
-                type="text"
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder={lang === "hi" ? "आपका नाम *" : "Your Name *"}
-                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              />
-              <input
-                type="tel"
-                required
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder={lang === "hi" ? "मोबाइल नंबर *" : "Mobile Number *"}
-                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              />
+      <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-5 py-10 w-full space-y-10">
+        {/* TOP GRID: FORM + CONTACT ASIDE */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <section className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-xl space-y-5">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase text-amber-800">
+                {lang === "hi" ? "संकल्प व तिथि अनुरोध" : "SANKALPA & DATE REQUEST"}
+              </span>
+              <h2 className="text-2xl font-extrabold text-[#6E0D12]">
+                {lang === "hi"
+                  ? "पूजा, हवन, कथा या वास्तु बुकिंग फॉर्म"
+                  : "Pooja, Havan, Katha & Vastu Booking Form"}
+              </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                value={form.gotra}
-                onChange={(e) => setForm({ ...form, gotra: e.target.value })}
-                placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
-                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              />
-              <input
-                type="text"
-                required
-                value={form.state}
-                onChange={(e) => setForm({ ...form, state: e.target.value })}
-                placeholder={lang === "hi" ? "राज्य *" : "State *"}
-                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              />
-              <input
-                type="text"
-                required
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder={lang === "hi" ? "शहर / कस्बा *" : "City / Town *"}
-                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              />
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder={lang === "hi" ? "आपका नाम *" : "Your Name *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder={lang === "hi" ? "मोबाइल नंबर *" : "Mobile Number *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
 
-            <select
-              value={form.service}
-              onChange={(e) => setForm({ ...form, service: e.target.value })}
-              className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-            >
-              <optgroup
-                label={
-                  lang === "hi"
-                    ? "भागवत कथा एवं मंच"
-                    : "Bhagwat Katha & Stage"
-                }
-              >
-                {kathaOptions[lang].map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </optgroup>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  value={form.gotra}
+                  onChange={(e) => setForm({ ...form, gotra: e.target.value })}
+                  placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  placeholder={lang === "hi" ? "राज्य *" : "State *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder={lang === "hi" ? "शहर / कस्बा *" : "City / Town *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
 
-              <optgroup
-                label={
-                  lang === "hi" ? "हवन अनुष्ठान वर्ग" : "Havan Anushthan Tiers"
-                }
+              <select
+                value={form.service}
+                onChange={(e) => setForm({ ...form, service: e.target.value })}
+                className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
               >
-                {havanTiers.map((tier) => {
-                  const val =
+                <optgroup
+                  label={
                     lang === "hi"
-                      ? `${tier.nameHi} (${tier.dakshinaHi})`
-                      : `${tier.nameEn} (${tier.dakshinaEn})`;
-                  return (
-                    <option key={tier.id} value={val}>
-                      {val}
+                      ? "भागवत कथा एवं मंच"
+                      : "Bhagwat Katha & Stage"
+                  }
+                >
+                  {kathaOptions[lang].map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
                     </option>
-                  );
-                })}
-              </optgroup>
+                  ))}
+                </optgroup>
 
-              <optgroup
-                label={
-                  lang === "hi"
-                    ? "ज्योतिष, कुंडली एवं वास्तु"
-                    : "Jyotish, Kundli & Vastu"
-                }
-              >
-                <option
-                  value={
+                <optgroup
+                  label={
+                    lang === "hi" ? "हवन अनुष्ठान वर्ग" : "Havan Anushthan Tiers"
+                  }
+                >
+                  {havanTiers.map((tier) => {
+                    const val =
+                      lang === "hi"
+                        ? `${tier.nameHi} (${tier.dakshinaHi})`
+                        : `${tier.nameEn} (${tier.dakshinaEn})`;
+                    return (
+                      <option key={tier.id} value={val}>
+                        {val}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+
+                <optgroup
+                  label={
                     lang === "hi"
+                      ? "ज्योतिष, कुंडली एवं वास्तु"
+                      : "Jyotish, Kundli & Vastu"
+                  }
+                >
+                  <option
+                    value={
+                      lang === "hi"
+                        ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
+                        : "Astrology & Kundli Consultation"
+                    }
+                  >
+                    {lang === "hi"
                       ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
-                      : "Astrology & Kundli Consultation"
-                  }
-                >
-                  {lang === "hi"
-                    ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
-                    : "Astrology & Kundli Consultation"}
-                </option>
-                <option
-                  value={
-                    lang === "hi"
+                      : "Astrology & Kundli Consultation"}
+                  </option>
+                  <option
+                    value={
+                      lang === "hi"
+                        ? "विवाह एवं कुंडली मिलान"
+                        : "Marriage & Kundli Matching"
+                    }
+                  >
+                    {lang === "hi"
                       ? "विवाह एवं कुंडली मिलान"
-                      : "Marriage & Kundli Matching"
-                  }
-                >
-                  {lang === "hi"
-                    ? "विवाह एवं कुंडली मिलान"
-                    : "Marriage & Kundli Matching"}
-                </option>
-                <option
-                  value={
-                    lang === "hi"
+                      : "Marriage & Kundli Matching"}
+                  </option>
+                  <option
+                    value={
+                      lang === "hi"
+                        ? "वास्तु शास्त्र एवं गृह प्रवेश"
+                        : "Vastu Shastra & Griha Pravesh"
+                    }
+                  >
+                    {lang === "hi"
                       ? "वास्तु शास्त्र एवं गृह प्रवेश"
-                      : "Vastu Shastra & Griha Pravesh"
+                      : "Vastu Shastra & Griha Pravesh"}
+                  </option>
+                </optgroup>
+
+                <optgroup
+                  label={
+                    lang === "hi" ? "समस्त दोष निवारण" : "Dosha Nivaran Remedies"
                   }
                 >
-                  {lang === "hi"
-                    ? "वास्तु शास्त्र एवं गृह प्रवेश"
-                    : "Vastu Shastra & Griha Pravesh"}
-                </option>
-              </optgroup>
+                  {doshaRemedies.map((d) => {
+                    const val = lang === "hi" ? d.titleHi : d.titleEn;
+                    return (
+                      <option key={d.num} value={val}>
+                        {val}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              </select>
 
-              <optgroup
-                label={
-                  lang === "hi" ? "समस्त दोष निवारण" : "Dosha Nivaran Remedies"
+              <textarea
+                rows={3}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder={
+                  lang === "hi"
+                    ? "संभावित तिथि, स्थान या विशेष संदेश लिखें"
+                    : "Preferred date, location, or notes"
                 }
+                className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3.5 shadow-lg transition cursor-pointer"
               >
-                {doshaRemedies.map((d) => {
-                  const val = lang === "hi" ? d.titleHi : d.titleEn;
-                  return (
-                    <option key={d.num} value={val}>
-                      {val}
-                    </option>
-                  );
-                })}
-              </optgroup>
-            </select>
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappBooking}</span>
+              </button>
+            </form>
+          </section>
 
-            <textarea
-              rows={3}
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder={
-                lang === "hi"
-                  ? "संभावित तिथि, स्थान या विशेष संदेश लिखें"
-                  : "Preferred date, location, or notes"
-              }
-              className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-            />
+          <aside className="lg:col-span-5 space-y-5">
+            <div className="rounded-3xl bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-6 shadow-xl space-y-4">
+              <h2 className="text-xl font-extrabold text-amber-200">
+                {lang === "hi"
+                  ? "कार्यालय एवं संपर्क विवरण"
+                  : "Office & Direct Contact"}
+              </h2>
 
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3.5 shadow-lg transition cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{t.whatsappBooking}</span>
-            </button>
-          </form>
-        </section>
+              <div className="flex items-start gap-3 text-xs sm:text-sm text-amber-100">
+                <MapPin className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                <div className="space-y-2">
+                  <p className="leading-relaxed">{t.address}</p>
+                  <a
+                    href={mapsQueryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-amber-300 hover:underline font-bold text-xs"
+                  >
+                    <span>
+                      {lang === "hi"
+                        ? "Google Maps पर देखें"
+                        : "Open in Google Maps"}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
 
-        {/* ADDRESS, PHONES & TIMINGS */}
-        <aside className="lg:col-span-5 space-y-5">
-          <div className="rounded-3xl bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-6 shadow-xl space-y-4">
-            <h2 className="text-xl font-extrabold text-amber-200">
-              {lang === "hi" ? "कार्यालय एवं संपर्क विवरण" : "Office & Direct Contact"}
-            </h2>
+              <div className="flex items-center gap-3 text-xs sm:text-sm text-amber-100 pt-1 border-t border-amber-400/25">
+                <Clock className="w-5 h-5 text-amber-300 shrink-0" />
+                <span>
+                  {lang === "hi"
+                    ? "परामर्श समय: प्रतिदिन 7:00 AM – 9:00 PM"
+                    : "Hours: Daily 7:00 AM – 9:00 PM"}
+                </span>
+              </div>
 
-            <div className="flex items-start gap-3 text-xs sm:text-sm text-amber-100">
-              <MapPin className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
-              <div className="space-y-2">
-                <p className="leading-relaxed">{t.address}</p>
+              <div className="space-y-2 pt-1">
+                {t.phones.map((phone) => (
+                  <div
+                    key={phone}
+                    className="flex items-center justify-between gap-2 rounded-xl bg-[#2B0204]/80 border border-amber-400/40 px-3.5 py-2.5"
+                  >
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, "")}`}
+                      className="text-sm font-extrabold text-amber-200 hover:underline"
+                    >
+                      {phone}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(phone)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-white cursor-pointer"
+                    >
+                      {copiedPhone === phone ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-green-300" />
+                          <span>{lang === "hi" ? "कॉपी हुआ" : "Copied"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>{lang === "hi" ? "कॉपी" : "Copy"}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-3xl bg-[#FFF2D4] border-2 border-amber-500 p-6 shadow-md space-y-3">
+              <div className="flex items-center gap-2 text-[#6E0D12]">
+                <ShieldCheck className="w-5 h-5" />
+                <h3 className="text-base font-extrabold">
+                  {lang === "hi" ? "बुकिंग से पहले ध्यान रखें" : "Before You Book"}
+                </h3>
+              </div>
+              <ul className="space-y-2 text-xs sm:text-sm text-[#4A0508]">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#6E0D12] shrink-0 mt-0.5" />
+                  <span>
+                    {lang === "hi"
+                      ? "जन्मपत्रिका व कुंडली के लिए जन्म तिथि, समय व स्थान तैयार रखें।"
+                      : "Keep date, exact time, and place of birth handy for Kundli."}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#6E0D12] shrink-0 mt-0.5" />
+                  <span>
+                    {lang === "hi"
+                      ? "हवन व कथा के लिए यजमान का गोत्र और संभावित शहर स्पष्ट लिखें।"
+                      : "Include gotra and city/state for Havan or Katha scheduling."}
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        {/* MANDIR DETAILS + MAP + TRAVEL ROUTES */}
+        <section className="rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-lg space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-5 space-y-3.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-amber-800">
+                <Navigation className="w-3.5 h-3.5 text-[#6E0D12]" />
+                {lang === "hi" ? "तीर्थ एवं मार्गदर्शिका" : "TEMPLE & DIRECTIONS"}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+                {lang === "hi"
+                  ? "माँ बगलामुखी मंदिर (नलखेड़ा) व संपर्क मार्ग"
+                  : "Maa Baglamukhi Mandir (Nalkheda) & Route"}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                {lang === "hi"
+                  ? "लखुंदर नदी के तट पर स्थित माँ बगलामुखी मंदिर (नलखेड़ा, मध्य प्रदेश) क्षेत्र का प्रमुख सिद्ध शक्तिपीठ माना जाता है। पिड़ावा (झालावाड़) से श्रद्धालु यहाँ दर्शन, हवन व अनुष्ठान के लिए आते हैं।"
+                  : "Located along the Lakhundar river in Nalkheda, Maa Baglamukhi Mandir is a prominent Shakti site visited by devotees from Pidawa and nearby regions."}
+              </p>
+
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <a
+                  href={nalkhedaMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 text-xs font-extrabold px-4 py-2 transition"
+                >
+                  <span>
+                    {lang === "hi"
+                      ? "नलखेड़ा मंदिर मैप"
+                      : "Nalkheda Mandir Map"}
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
                 <a
                   href={mapsQueryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-amber-300 hover:underline font-bold text-xs"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF2D4] hover:bg-amber-200 text-[#6E0D12] border border-amber-500 text-xs font-extrabold px-4 py-2 transition"
                 >
                   <span>
-                    {lang === "hi" ? "Google Maps पर देखें" : "Open in Google Maps"}
+                    {lang === "hi" ? "पिड़ावा कार्यालय" : "Pidawa Office"}
                   </span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 text-xs sm:text-sm text-amber-100 pt-1 border-t border-amber-400/25">
-              <Clock className="w-5 h-5 text-amber-300 shrink-0" />
-              <span>
-                {lang === "hi"
-                  ? "परामर्श समय: प्रतिदिन 7:00 AM – 9:00 PM"
-                  : "Hours: Daily 7:00 AM – 9:00 PM"}
-              </span>
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden border-2 border-amber-400 min-h-[260px] bg-[#2B0204]">
+              <iframe
+                src={embedMapSrc}
+                title={
+                  lang === "hi"
+                    ? "माँ बगलामुखी मंदिर नलखेड़ा मानचित्र"
+                    : "Maa Baglamukhi Mandir Nalkheda Map"
+                }
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full min-h-[260px] border-0"
+              />
             </div>
+          </div>
 
-            <div className="space-y-2 pt-1">
-              {t.phones.map((phone) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-amber-300">
+            {travelRoutes.map((route) => {
+              const Icon = route.icon;
+              return (
                 <div
-                  key={phone}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#2B0204]/80 border border-amber-400/40 px-3.5 py-2.5"
+                  key={route.titleEn}
+                  className="rounded-2xl bg-[#FFF8E7] border border-amber-400 p-4 space-y-1.5"
                 >
-                  <a
-                    href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="text-sm font-extrabold text-amber-200 hover:underline"
-                  >
-                    {phone}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(phone)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-white cursor-pointer"
-                  >
-                    {copiedPhone === phone ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-green-300" />
-                        <span>{lang === "hi" ? "कॉपी हुआ" : "Copied"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>{lang === "hi" ? "कॉपी" : "Copy"}</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex items-center gap-2 text-[#6E0D12] font-extrabold text-sm">
+                    <Icon className="w-4 h-4 text-amber-700" />
+                    <span>{lang === "hi" ? route.titleHi : route.titleEn}</span>
+                  </div>
+                  <p className="text-xs text-[#4A0508] leading-relaxed">
+                    {lang === "hi" ? route.descHi : route.descEn}
+                  </p>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-
-          <div className="rounded-3xl bg-[#FFF2D4] border-2 border-amber-500 p-6 shadow-md space-y-3">
-            <div className="flex items-center gap-2 text-[#6E0D12]">
-              <ShieldCheck className="w-5 h-5" />
-              <h3 className="text-base font-extrabold">
-                {lang === "hi" ? "बुकिंग से पहले ध्यान रखें" : "Before You Book"}
-              </h3>
-            </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#4A0508]">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#6E0D12] shrink-0 mt-0.5" />
-                <span>
-                  {lang === "hi"
-                    ? "जन्मपत्रिका व कुंडली के लिए जन्म तिथि, समय व स्थान तैयार रखें।"
-                    : "Keep date, exact time, and place of birth handy for Kundli."}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#6E0D12] shrink-0 mt-0.5" />
-                <span>
-                  {lang === "hi"
-                    ? "हवन व कथा के लिए यजमान का गोत्र और संभावित शहर स्पष्ट लिखें।"
-                    : "Include gotra and city/state for Havan or Katha scheduling."}
-                </span>
-              </li>
-            </ul>
-          </div>
-        </aside>
+        </section>
       </main>
 
       <TrustStrip />
