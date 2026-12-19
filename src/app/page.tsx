@@ -255,6 +255,23 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   ],
 };
 
+const kathaOptions = {
+  hi: [
+    "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)",
+    "शिव महापुराण कथा",
+    "श्रीराम कथा",
+    "नानी बाई रो मायरो",
+    "श्री सत्यनारायण कथा",
+  ],
+  en: [
+    "Shrimad Bhagwat Katha (Disha Tiwari Shastri)",
+    "Shiv Mahapuran Katha",
+    "Shriram Katha",
+    "Nani Bai Ro Mayro",
+    "Shri Satyanarayan Katha",
+  ],
+};
+
 const vastuZones = [
   { code: "NE", hi: "ईशान — पूजन व जल", en: "NE — Pooja & Water" },
   { code: "E", hi: "पूर्व — प्रवेश व सूर्य", en: "E — Entry & Sun" },
@@ -362,6 +379,7 @@ export default function HomePage() {
   const [activePointId, setActivePointId] = useState<string | null>("exp");
   const [activeZoneIdx, setActiveZoneIdx] = useState(0);
   const [reviewIdx, setReviewIdx] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [acharyaImgSrc, setAcharyaImgSrc] = useState(
     "/images/services/acharya.jpg"
   );
@@ -371,10 +389,12 @@ export default function HomePage() {
     name: "",
     phone: "",
     gotra: "",
+    state: "राजस्थान",
+    city: "",
     service:
       lang === "hi"
         ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
-        : "Bhagwat Katha (Disha Tiwari Shastri)",
+        : "Shrimad Bhagwat Katha (Disha Tiwari Shastri)",
     notes: "",
   });
 
@@ -437,7 +457,9 @@ export default function HomePage() {
             `नाम: ${contactForm.name || "-"}`,
             `मोबाइल: ${contactForm.phone || "-"}`,
             `गोत्र: ${contactForm.gotra || "-"}`,
-            `सेवा: ${contactForm.service}`,
+            `राज्य: ${contactForm.state || "-"}`,
+            `शहर: ${contactForm.city || "-"}`,
+            `सेवा / हवन / कथा / दोष: ${contactForm.service}`,
             `संदेश: ${contactForm.notes || "-"}`,
           ]
         : [
@@ -445,7 +467,9 @@ export default function HomePage() {
             `Name: ${contactForm.name || "-"}`,
             `Phone: ${contactForm.phone || "-"}`,
             `Gotra: ${contactForm.gotra || "-"}`,
-            `Service: ${contactForm.service}`,
+            `State: ${contactForm.state || "-"}`,
+            `City: ${contactForm.city || "-"}`,
+            `Service / Havan / Katha / Dosha: ${contactForm.service}`,
             `Notes: ${contactForm.notes || "-"}`,
           ];
     window.open(
@@ -1036,7 +1060,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. BHAGWAT KATHA (DISHA TIWARI SHASTRI) */}
+      {/* 4. BHAGWAT KATHA (DISHA TIWARI SHASTRI ONLY) */}
       <section
         id="katha-section"
         className="bg-gradient-to-r from-[#3B0407] via-[#6E0D12] to-[#3B0407] text-amber-50 py-10 sm:py-14 px-3 sm:px-4 border-y-4 border-amber-500"
@@ -1054,10 +1078,17 @@ export default function HomePage() {
             <div className="lg:col-span-5">
               <div className="aspect-[4/5] max-w-sm mx-auto rounded-2xl overflow-hidden border-2 border-amber-400 bg-[#4A0508] shadow-xl">
                 <img
-                  src={kathaImgSrc}
-                  alt="दिशा तिवारी शास्त्री एवं आचार्य जी — श्रीमद्भागवत कथा"
-                  onError={() => setKathaImgSrc("/images/services/katha.jpg")}
-                  className="w-full h-full object-cover object-top transition duration-500 hover:scale-105"
+                  src="/images/services/disha-tiwari.jpg"
+                  alt={
+                    lang === "hi"
+                      ? "दिशा तिवारी शास्त्री — कथावाचिका"
+                      : "Disha Tiwari Shastri — Katha Vachika"
+                  }
+                  onError={(e) => {
+                    e.currentTarget.src = kathaImgSrc;
+                    setKathaImgSrc("/images/services/katha.jpg");
+                  }}
+                  className="w-full h-full object-cover object-[78%_18%] scale-125 transition duration-500 hover:scale-[1.32]"
                 />
               </div>
             </div>
@@ -1067,20 +1098,39 @@ export default function HomePage() {
                 <BookOpen className="w-4 h-4" />
                 <span>
                   {lang === "hi"
-                    ? "संगीतमय कथा मंच"
-                    : "Musical Katha Ensemble"}
+                    ? "कथावाचिका • संगीतमय मंच"
+                    : "Katha Vachika • Musical Stage"}
                 </span>
               </div>
+
               <h3 className="text-2xl sm:text-3xl font-extrabold text-amber-200">
-                {lang === "hi"
-                  ? "आचार्य वशिष्ठ संजयनिवास तिवारी एवं दिशा तिवारी शास्त्री"
-                  : "Acharya Vashishtha Sanjayniwas Tiwari & Disha Tiwari Shastri"}
+                {lang === "hi" ? "दिशा तिवारी शास्त्री" : "Disha Tiwari Shastri"}
               </h3>
+
               <p className="text-sm sm:text-base text-amber-100/95 leading-relaxed">
                 {lang === "hi"
-                  ? "श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, नानी बाई रो मायरो एवं श्री सत्यनारायण कथा का भव्य, भावपूर्ण और संगीतमय आयोजन — कलश यात्रा, व्यास पूजन व दैनिक आरती के साथ।"
-                  : "Musical Shrimad Bhagwat, Shiv Mahapuran, Shriram Katha, Nani Bai Ro Mayro & Satyanarayan Katha with Kalash Yatra, Vyas Poojan & Aarti."}
+                  ? "श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, नानी बाई रो मायरो एवं श्री सत्यनारायण कथा का भावपूर्ण, शास्त्रसम्मत और संगीतमय वाचन — कलश यात्रा, व्यास पूजन व संध्या आरती के समन्वय के साथ।"
+                  : "Devotional, shastric, and musical recitals of Shrimad Bhagwat, Shiv Mahapuran, Shriram Katha, Nani Bai Ro Mayro, and Satyanarayan Katha with Kalash Yatra, Vyas Poojan, and evening Aarti."}
               </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs text-amber-100">
+                <div className="rounded-xl bg-[#3B0407]/85 border border-amber-400/35 px-3.5 py-2.5 font-semibold">
+                  {lang === "hi"
+                    ? "7 दिवसीय भागवत व शिव कथा"
+                    : "7-Day Bhagwat & Shiv Katha"}
+                </div>
+                <div className="rounded-xl bg-[#3B0407]/85 border border-amber-400/35 px-3.5 py-2.5 font-semibold">
+                  {lang === "hi"
+                    ? "नानी बाई रो मायरो व भजन"
+                    : "Nani Bai Ro Mayro & Bhajans"}
+                </div>
+                <div className="rounded-xl bg-[#3B0407]/85 border border-amber-400/35 px-3.5 py-2.5 font-semibold">
+                  {lang === "hi"
+                    ? "ग्राम व शहर दोनों में सेवा"
+                    : "Rural & City Bookings"}
+                </div>
+              </div>
+
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   href="/katha"
@@ -1096,8 +1146,8 @@ export default function HomePage() {
                     whatsappBase +
                     encodeURIComponent(
                       lang === "hi"
-                        ? "नमस्ते, मुझे दिशा तिवारी शास्त्री व आचार्य जी के साथ भागवत कथा बुकिंग की जानकारी चाहिए।"
-                        : "Namaste, I need Bhagwat Katha booking details with Disha Tiwari Shastri & Acharya Ji."
+                        ? "नमस्ते, मुझे दिशा तिवारी शास्त्री जी के साथ भागवत कथा बुकिंग की जानकारी चाहिए।"
+                        : "Namaste, I need Bhagwat Katha booking details with Disha Tiwari Shastri."
                     )
                   }
                   target="_blank"
@@ -1184,7 +1234,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. GALLERY SECTION */}
+      {/* 6. GALLERY SECTION (ZERO CROP + HOVER SHIMMER + LIGHTBOX) */}
       <section
         id="gallery-section"
         className="bg-[#FFF2D4] border-y-2 border-amber-400/80 py-10 sm:py-14 px-3 sm:px-4"
@@ -1207,30 +1257,96 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {galleryPreview.map((item) => (
-              <Link
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {galleryPreview.map((item, idx) => (
+              <button
                 key={item.labelEn}
-                href="/gallery"
-                className="group relative aspect-[4/5] rounded-2xl overflow-hidden border-2 border-amber-500 shadow-lg bg-[#3B0407]"
+                type="button"
+                onClick={() => setLightboxIdx(idx)}
+                className="group relative rounded-2xl overflow-hidden border-2 border-amber-500/80 hover:border-[#6E0D12] bg-[#FFFDF8] shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 text-left flex flex-col cursor-pointer"
               >
-                <img
-                  src={item.src}
-                  alt={lang === "hi" ? item.labelHi : item.labelEn}
-                  onError={(e) => {
-                    e.currentTarget.src = item.fallback;
-                  }}
-                  className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-110"
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-amber-200/30 to-transparent z-20"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3.5">
-                  <span className="text-xs sm:text-sm font-extrabold text-amber-200">
+
+                <div className="relative w-full aspect-[4/3] bg-[#2B0204] overflow-hidden border-b border-amber-400/60">
+                  <img
+                    src={item.src}
+                    alt=""
+                    aria-hidden="true"
+                    onError={(e) => {
+                      e.currentTarget.src = item.fallback;
+                    }}
+                    className="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-45"
+                  />
+                  <img
+                    src={item.src}
+                    alt={lang === "hi" ? item.labelHi : item.labelEn}
+                    onError={(e) => {
+                      e.currentTarget.src = item.fallback;
+                    }}
+                    className="relative z-10 w-full h-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+
+                <div className="px-4 py-3 flex items-center justify-between gap-2 bg-[#FFFDF8]">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#6E0D12] group-hover:text-amber-800 transition-colors">
                     {lang === "hi" ? item.labelHi : item.labelEn}
                   </span>
+                  <span className="text-[11px] font-bold text-amber-800 group-hover:translate-x-0.5 transition-transform">
+                    {lang === "hi" ? "देखें" : "View"}
+                  </span>
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
         </div>
+
+        {lightboxIdx !== null && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setLightboxIdx(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl rounded-2xl bg-[#2B0204] border-2 border-amber-400 p-3 sm:p-5 shadow-2xl space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm sm:text-base font-extrabold text-amber-200">
+                  {lang === "hi"
+                    ? galleryPreview[lightboxIdx].labelHi
+                    : galleryPreview[lightboxIdx].labelEn}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Close preview"
+                  className="w-8 h-8 rounded-full bg-[#4A0508] text-amber-200 border border-amber-400/60 flex items-center justify-center hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="w-full max-h-[72vh] rounded-xl overflow-hidden bg-black/60 flex items-center justify-center">
+                <img
+                  src={galleryPreview[lightboxIdx].src}
+                  alt={
+                    lang === "hi"
+                      ? galleryPreview[lightboxIdx].labelHi
+                      : galleryPreview[lightboxIdx].labelEn
+                  }
+                  onError={(e) => {
+                    e.currentTarget.src = galleryPreview[lightboxIdx].fallback;
+                  }}
+                  className="max-h-[72vh] w-auto max-w-full object-contain"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 7. CONTACT & DEVOTEE REVIEWS */}
@@ -1243,7 +1359,8 @@ export default function HomePage() {
             {lang === "hi" ? "संपर्क एवं त्वरित बुकिंग" : "Contact & Quick Booking"}
           </h2>
           <p className="text-xs sm:text-sm text-[#4A0508]">
-            {t.address} • {lang === "hi" ? "समय: 7:00 AM – 9:00 PM" : "Hours: 7:00 AM – 9:00 PM"}
+            {t.address} •{" "}
+            {lang === "hi" ? "समय: 7:00 AM – 9:00 PM" : "Hours: 7:00 AM – 9:00 PM"}
           </p>
 
           <form onSubmit={handleBookingSubmit} className="space-y-3">
@@ -1270,7 +1387,7 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
                 type="text"
                 value={contactForm.gotra}
@@ -1280,40 +1397,126 @@ export default function HomePage() {
                 placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
                 className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
               />
-              <select
-                value={contactForm.service}
+              <input
+                type="text"
+                required
+                value={contactForm.state}
                 onChange={(e) =>
-                  setContactForm({ ...contactForm, service: e.target.value })
+                  setContactForm({ ...contactForm, state: e.target.value })
                 }
+                placeholder={lang === "hi" ? "राज्य *" : "State *"}
                 className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+              <input
+                type="text"
+                required
+                value={contactForm.city}
+                onChange={(e) =>
+                  setContactForm({ ...contactForm, city: e.target.value })
+                }
+                placeholder={lang === "hi" ? "शहर / कस्बा *" : "City / Town *"}
+                className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <select
+              value={contactForm.service}
+              onChange={(e) =>
+                setContactForm({ ...contactForm, service: e.target.value })
+              }
+              className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+            >
+              <optgroup
+                label={
+                  lang === "hi"
+                    ? "भागवत कथा एवं मंच"
+                    : "Bhagwat Katha & Stage"
+                }
+              >
+                {kathaOptions[lang].map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </optgroup>
+
+              <optgroup
+                label={
+                  lang === "hi"
+                    ? "हवन अनुष्ठान वर्ग"
+                    : "Havan Anushthan Tiers"
+                }
+              >
+                {havanTiers.map((tier) => {
+                  const val =
+                    lang === "hi"
+                      ? `${tier.nameHi} (${tier.dakshinaHi})`
+                      : `${tier.nameEn} (${tier.dakshinaEn})`;
+                  return (
+                    <option key={tier.id} value={val}>
+                      {val}
+                    </option>
+                  );
+                })}
+              </optgroup>
+
+              <optgroup
+                label={
+                  lang === "hi"
+                    ? "ज्योतिष, कुंडली एवं वास्तु"
+                    : "Jyotish, Kundli & Vastu"
+                }
               >
                 <option
                   value={
                     lang === "hi"
-                      ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
-                      : "Bhagwat Katha (Disha Tiwari Shastri)"
+                      ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
+                      : "Astrology & Kundli Consultation"
                   }
                 >
                   {lang === "hi"
-                    ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
-                    : "Bhagwat Katha (Disha Tiwari Shastri)"}
+                    ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
+                    : "Astrology & Kundli Consultation"}
                 </option>
-                {havanTiers.map((tier) => (
-                  <option
-                    key={tier.id}
-                    value={
-                      lang === "hi"
-                        ? `${tier.nameHi} (${tier.dakshinaHi})`
-                        : `${tier.nameEn} (${tier.dakshinaEn})`
-                    }
-                  >
-                    {lang === "hi"
-                      ? `${tier.nameHi} (${tier.dakshinaHi})`
-                      : `${tier.nameEn} (${tier.dakshinaEn})`}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <option
+                  value={
+                    lang === "hi"
+                      ? "विवाह एवं कुंडली मिलान"
+                      : "Marriage & Kundli Matching"
+                  }
+                >
+                  {lang === "hi"
+                    ? "विवाह एवं कुंडली मिलान"
+                    : "Marriage & Kundli Matching"}
+                </option>
+                <option
+                  value={
+                    lang === "hi"
+                      ? "वास्तु शास्त्र एवं गृह प्रवेश"
+                      : "Vastu Shastra & Griha Pravesh"
+                  }
+                >
+                  {lang === "hi"
+                    ? "वास्तु शास्त्र एवं गृह प्रवेश"
+                    : "Vastu Shastra & Griha Pravesh"}
+                </option>
+              </optgroup>
+
+              <optgroup
+                label={
+                  lang === "hi" ? "समस्त दोष निवारण" : "Dosha Nivaran Remedies"
+                }
+              >
+                {doshaRemedies.map((d) => {
+                  const val = lang === "hi" ? d.titleHi : d.titleEn;
+                  return (
+                    <option key={d.num} value={val}>
+                      {val}
+                    </option>
+                  );
+                })}
+              </optgroup>
+            </select>
 
             <textarea
               rows={2}
