@@ -14,6 +14,10 @@ import {
   X,
   Music,
   MapPin,
+  Users,
+  ShieldCheck,
+  Clock,
+  Flame,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteContent } from "@/data/content";
@@ -115,11 +119,124 @@ const kathaGalleryItems = [
 ];
 
 const sevenDayFlow = [
-  { day: "Day 1", hi: "कलश यात्रा, महात्म्य व व्यास पूजन", en: "Kalash Yatra & Vyas Poojan" },
-  { day: "Day 2–3", hi: "कपिल चरित्र, ध्रुव व प्रह्लाद प्रसंग", en: "Kapil, Dhruv & Prahlad Katha" },
-  { day: "Day 4", hi: "श्रीकृष्ण जन्मोत्सव व नंद महोत्सव", en: "Krishna Janmotsav & Nand Utsav" },
-  { day: "Day 5–6", hi: "गोवर्धन पूजा, रास व रुक्मिणी विवाह", en: "Govardhan, Raas & Rukmini Vivah" },
-  { day: "Day 7", hi: "सुदामा चरित्र, हवन व पूर्णाहुति", en: "Sudama Charitra, Havan & Purnahuti" },
+  {
+    day: "Day 1",
+    time: "प्रातः / दोपहर",
+    hi: "कलश यात्रा, भागवत महात्म्य व व्यास पूजन",
+    en: "Kalash Yatra, Mahatmya & Vyas Poojan",
+  },
+  {
+    day: "Day 2–3",
+    time: "दैनिक सत्र",
+    hi: "कपिल चरित्र, सती प्रसंग, ध्रुव व प्रह्लाद कथा",
+    en: "Kapil, Sati, Dhruv & Prahlad Episodes",
+  },
+  {
+    day: "Day 4",
+    time: "उत्सव दिवस",
+    hi: "श्रीकृष्ण जन्मोत्सव, बाल लीला व नंद महोत्सव",
+    en: "Krishna Janmotsav & Nand Utsav",
+  },
+  {
+    day: "Day 5–6",
+    time: "भक्ति प्रसंग",
+    hi: "गोवर्धन पूजा, रास लीला, उद्धव गोपी संवाद व रुक्मिणी विवाह",
+    en: "Govardhan, Raas & Rukmini Vivah",
+  },
+  {
+    day: "Day 7",
+    time: "पूर्णाहुति",
+    hi: "सुदामा चरित्र, शुकदेव विदाई, हवन व पूर्णाहुति",
+    en: "Sudama Charitra, Havan & Purnahuti",
+  },
+];
+
+const coreTeachings = [
+  {
+    titleHi: "भक्ति व कर्म का संतुलन",
+    titleEn: "Balance of Bhakti & Duty",
+    descHi: "रोज़मर्रा के दायित्वों के साथ ईश्वर स्मरण जीवन को स्थिरता देता है।",
+    descEn: "Steady devotion alongside daily responsibilities brings clarity.",
+  },
+  {
+    titleHi: "पारिवारिक समरसता",
+    titleEn: "Family Harmony",
+    descHi: "कथा के प्रसंग बड़ों के सम्मान, सेवा और संवाद को मज़बूत करते हैं।",
+    descEn: "Episodes reinforce respect, service, and healthy dialogue.",
+  },
+  {
+    titleHi: "सत्संग व संयम",
+    titleEn: "Satsang & Restraint",
+    descHi: "भ्रम व चिंता के स्थान पर धैर्य, दान और सत्य आचरण का मार्ग।",
+    descEn: "Patience, charity, and truthfulness over fear or anxiety.",
+  },
+];
+
+const arrangements = [
+  {
+    titleHi: "संगीत व वाद्य समन्वय",
+    titleEn: "Musical & Stage Support",
+    descHi: "मधुर भजन, छंद गायन व कथा के भाव के अनुसार वाद्य तालमेल।",
+    descEn: "Devotional bhajans and balanced stage narration.",
+    icon: Music,
+  },
+  {
+    titleHi: "यजमान संकल्प व गोत्र",
+    titleEn: "Yajman Sankalpa & Gotra",
+    descHi: "परिवार के नाम, गोत्र व जन्म विवरण के साथ शास्त्रसम्मत पूजन।",
+    descEn: "Shastric poojan aligned with family gotra and sankalpa.",
+    icon: Users,
+  },
+  {
+    titleHi: "समय व अनुशासन",
+    titleEn: "Timings & Discipline",
+    descHi: "प्रारंभ, आरती व समापन का स्पष्ट समय-सारणी पहले से तय।",
+    descEn: "Clear schedule for opening, Aarti, and closing.",
+    icon: Clock,
+  },
+  {
+    titleHi: "ग्राम व शहर उपलब्धता",
+    titleEn: "Rural & City Reach",
+    descHi: "पिड़ावा, झालावाड़ व आसपास के क्षेत्रों के साथ बाहर की तिथियों पर चर्चा।",
+    descEn: "Serving Pidawa, Jhalawar, and outstation dates by availability.",
+    icon: ShieldCheck,
+  },
+];
+
+const hostChecklist = {
+  hi: [
+    "कथा स्थल का स्थान (गाँव/शहर), संभावित माह और दिनों की संख्या तय करें।",
+    "मुख्य यजमान का पूरा नाम, गोत्र और कलश यात्रा के लिए महिलाओं/श्रद्धालुओं की संख्या नोट करें।",
+    "व्यास पीठ, माइक/साउंड, आसन, जल व दैनिक आरती की मूल व्यवस्था रखें।",
+    "भंडारा या प्रसाद वितरण करना हो तो अंतिम दिन की सूची पहले से साझा करें।",
+  ],
+  en: [
+    "Decide venue location (village/city), preferred month, and number of days.",
+    "Note main yajman name, gotra, and approximate Kalash Yatra participants.",
+    "Keep Vyas peeth, sound setup, seating, water, and Aarti essentials ready.",
+    "Share prasad or bhandara plans in advance for Day 7 coordination.",
+  ],
+};
+
+const addOnRituals = [
+  {
+    titleHi: "हवन व पूर्णाहुति",
+    titleEn: "Havan & Purnahuti",
+    descHi: "कथा समापन पर 4-स्तरीय हवन विकल्पों के साथ शांति विधान।",
+    href: "/services#havan-tiers",
+  },
+  {
+    titleHi: "दोष निवारण परामर्श",
+    titleEn: "Dosha Consultation",
+    descHi: "ग्रह शांति व वैदिक उपायों के लिए आचार्य जी से मार्गदर्शन।",
+    href: "/dosha-nivaran",
+  },
+  {
+    titleHi: "वास्तु व गृह प्रवेश",
+    titleEn: "Vastu & Griha Pravesh",
+    descHi: "नए स्थल या मंदिर आयोजन के लिए दिशा संतुलन।",
+    href: "/vastu",
+  },
 ];
 
 export default function KathaPage() {
@@ -128,6 +245,16 @@ export default function KathaPage() {
 
   const [selectedId, setSelectedId] = useState<string>(kathaPrograms[0].id);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const [booking, setBooking] = useState({
+    name: "",
+    phone: "",
+    gotra: "",
+    state: "राजस्थान",
+    city: "",
+    kathaType: kathaPrograms[0].titleHi,
+    monthDate: "",
+  });
 
   const selectedProgram =
     kathaPrograms.find((p) => p.id === selectedId) ?? kathaPrograms[0];
@@ -138,8 +265,8 @@ export default function KathaPage() {
     whatsappBase +
     encodeURIComponent(
       lang === "hi"
-        ? "नमस्ते आचार्य जी, मुझे श्रीमद्भागवत कथा / कथा आयोजन की बुकिंग व तिथि की जानकारी चाहिए।"
-        : "Namaste Acharya Ji, I would like booking and date details for Bhagwat Katha."
+        ? "नमस्ते आचार्य जी, मुझे दिशा तिवारी शास्त्री जी के साथ श्रीमद्भागवत कथा / कथा आयोजन की बुकिंग व तिथि की जानकारी चाहिए।"
+        : "Namaste Acharya Ji, I would like booking and date details for Katha with Disha Tiwari Shastri."
     );
 
   const programWhatsappUrl = (prog: KathaProgram) =>
@@ -150,9 +277,27 @@ export default function KathaPage() {
         : `Namaste Acharya Ji, I would like to book "${prog.titleEn}" (${prog.durationEn}).`
     );
 
+  const handleBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines = [
+      "नमस्ते आचार्य जी, कथा पेज से बुकिंग अनुरोध:",
+      `नाम: ${booking.name || "-"}`,
+      `मोबाइल: ${booking.phone || "-"}`,
+      `गोत्र: ${booking.gotra || "-"}`,
+      `राज्य: ${booking.state || "-"}`,
+      `शहर: ${booking.city || "-"}`,
+      `कथा प्रकार: ${booking.kathaType}`,
+      `संभावित माह/तिथि: ${booking.monthDate || "-"}`,
+    ];
+    window.open(
+      whatsappBase + encodeURIComponent(lines.join("\n")),
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7]">
-      {/* CLEAN EDITORIAL KATHA MASTHEAD */}
       <section className="w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#650A0F] to-[#2B0204] text-amber-50">
         <div className="max-w-7xl mx-auto px-4 py-9 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
@@ -160,8 +305,8 @@ export default function KathaPage() {
               <Music className="w-3.5 h-3.5 text-amber-300" />
               <span>
                 {lang === "hi"
-                  ? "संगीतमय कथा मंच • पिड़ावा, राजस्थान"
-                  : "Musical Katha Stage • Pidawa, Rajasthan"}
+                  ? "कथावाचिका • दिशा तिवारी शास्त्री"
+                  : "Katha Vachika • Disha Tiwari Shastri"}
               </span>
             </div>
 
@@ -173,8 +318,8 @@ export default function KathaPage() {
 
             <p className="text-sm sm:text-base text-amber-100/95 leading-relaxed max-w-2xl mx-auto lg:mx-0">
               {lang === "hi"
-                ? "आचार्य वशिष्ठ संजयनिवास तिवारी एवं दिशा तिवारी शास्त्री के मार्गदर्शन में संगीतमय श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, मायरो व सत्यनारायण कथा।"
-                : "Musical Shrimad Bhagwat Katha, Shiv Mahapuran, Shriram Katha, Mayro & Satyanarayan Katha guided by Acharya Vashishtha Sanjayniwas Tiwari & Disha Tiwari Shastri."}
+                ? "आचार्य वशिष्ठ संजयनिवास तिवारी के मार्गदर्शन व दिशा तिवारी शास्त्री के संगीतमय वाचन में श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, मायरो व सत्यनारायण कथा।"
+                : "Musical Shrimad Bhagwat Katha, Shiv Mahapuran, Shriram Katha, Mayro & Satyanarayan Katha guided by Acharya Vashishtha Sanjayniwas Tiwari & narrated by Disha Tiwari Shastri."}
             </p>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
@@ -208,24 +353,24 @@ export default function KathaPage() {
 
           <div className="lg:col-span-5">
             <div className="max-w-sm mx-auto rounded-3xl bg-[#240204]/90 border-2 border-amber-400/80 p-2.5 shadow-2xl transition duration-300 hover:-translate-y-1">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#3B0407]">
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#3B0407]">
                 <img
-                  src="/images/gallery/katha-stage-group.jpg"
+                  src="/images/services/disha-tiwari.jpg"
                   alt={
                     lang === "hi"
-                      ? "श्रीमद्भागवत कथा आयोजन"
-                      : "Shrimad Bhagwat Katha Gathering"
+                      ? "दिशा तिवारी शास्त्री — कथावाचिका"
+                      : "Disha Tiwari Shastri — Katha Vachika"
                   }
                   onError={(e) => {
                     e.currentTarget.src = "/images/services/katha.jpg";
                   }}
-                  className="w-full h-full object-contain p-1"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <div className="px-3 pt-2.5 pb-1 flex items-center justify-between text-xs text-amber-200 font-bold">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                  {lang === "hi" ? "ग्राम व शहर दोनों में सेवा" : "Rural & City Bookings"}
+                  {lang === "hi" ? "दिशा तिवारी शास्त्री" : "Disha Tiwari Shastri"}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-amber-300" />
@@ -238,7 +383,6 @@ export default function KathaPage() {
       </section>
 
       <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-5 py-10 w-full space-y-12">
-        {/* KATHA PROGRAMS SELECTOR */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 text-[#6E0D12]">
             <BookOpen className="w-5 h-5 text-amber-700" />
@@ -300,7 +444,6 @@ export default function KathaPage() {
             })}
           </div>
 
-          {/* SELECTED PROGRAM DETAIL BAR */}
           <div className="rounded-3xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-6 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2.5">
               <p className="text-[11px] font-bold uppercase text-amber-300">
@@ -337,7 +480,6 @@ export default function KathaPage() {
           </div>
         </section>
 
-        {/* 7-DAY KATHA FLOW */}
         <section className="rounded-3xl bg-[#FFFDF8] border-2 border-amber-500/80 p-6 sm:p-8 space-y-4 shadow-md">
           <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
             {lang === "hi" ? "7 दिवसीय कथा क्रम (संक्षिप्त)" : "7-Day Recital Flow"}
@@ -348,9 +490,14 @@ export default function KathaPage() {
                 key={item.day}
                 className="rounded-2xl bg-[#FFF8E7] border border-amber-400 p-4 space-y-1.5"
               >
-                <span className="inline-block text-[10px] font-extrabold bg-[#6E0D12] text-amber-200 px-2.5 py-0.5 rounded-full">
-                  {item.day}
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-block text-[10px] font-extrabold bg-[#6E0D12] text-amber-200 px-2.5 py-0.5 rounded-full">
+                    {item.day}
+                  </span>
+                  <span className="text-[10px] font-bold text-amber-900">
+                    {item.time}
+                  </span>
+                </div>
                 <p className="text-xs sm:text-sm font-bold text-[#3A190C] leading-snug">
                   {lang === "hi" ? item.hi : item.en}
                 </p>
@@ -359,7 +506,70 @@ export default function KathaPage() {
           </div>
         </section>
 
-        {/* GALLERY SECTION (UNCROPPED + HOVER SHIMMER + LIGHTBOX) */}
+        <section className="space-y-4">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
+            {lang === "hi" ? "कथा के प्रमुख संदेश" : "Core Teachings"}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {coreTeachings.map((item) => (
+              <div
+                key={item.titleEn}
+                className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 p-5 shadow-sm space-y-1.5"
+              >
+                <h3 className="text-base font-extrabold text-[#6E0D12]">
+                  {lang === "hi" ? item.titleHi : item.titleEn}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                  {lang === "hi" ? item.descHi : item.descEn}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {arrangements.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.titleEn}
+                  className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 p-5 shadow-sm space-y-2"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-extrabold text-[#6E0D12]">
+                    {lang === "hi" ? item.titleHi : item.titleEn}
+                  </h3>
+                  <p className="text-xs text-[#4A0508] leading-relaxed">
+                    {lang === "hi" ? item.descHi : item.descEn}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-5 rounded-3xl bg-[#4A0508] text-amber-50 border-2 border-amber-400 p-6 shadow-xl space-y-4">
+            <h3 className="text-lg sm:text-xl font-extrabold text-amber-200">
+              {lang === "hi"
+                ? "आयोजक परिवार के लिए तैयारी सूची"
+                : "Host Family Preparation Checklist"}
+            </h3>
+            <ul className="space-y-3">
+              {hostChecklist[lang].map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-amber-100 leading-relaxed"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="rounded-3xl bg-[#FFF2D4] border-2 border-amber-500/80 p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
@@ -420,6 +630,114 @@ export default function KathaPage() {
                 </div>
               </button>
             ))}
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 space-y-3.5">
+            <h2 className="text-xl font-extrabold text-[#6E0D12]">
+              {lang === "hi" ? "कथा के साथ पूरक सेवाएँ" : "Complementary Services"}
+            </h2>
+            {addOnRituals.map((r) => (
+              <Link
+                key={r.titleEn}
+                href={r.href}
+                className="block rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] p-4 shadow-sm transition"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#6E0D12]">
+                    <Flame className="w-4 h-4 text-amber-600" />
+                    {lang === "hi" ? r.titleHi : r.titleEn}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#6E0D12]" />
+                </div>
+                <p className="text-xs text-[#4A0508] mt-1">{r.descHi}</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 shadow-lg space-y-4">
+            <h2 className="text-xl font-extrabold text-[#6E0D12]">
+              {lang === "hi" ? "कथा तिथि व बुकिंग अनुरोध" : "Katha Date Enquiry"}
+            </h2>
+            <form onSubmit={handleBookingSubmit} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={booking.name}
+                  onChange={(e) => setBooking({ ...booking, name: e.target.value })}
+                  placeholder={lang === "hi" ? "यजमान का नाम *" : "Host Name *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={booking.phone}
+                  onChange={(e) => setBooking({ ...booking, phone: e.target.value })}
+                  placeholder={lang === "hi" ? "मोबाइल नंबर *" : "Mobile Number *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  value={booking.gotra}
+                  onChange={(e) => setBooking({ ...booking, gotra: e.target.value })}
+                  placeholder={lang === "hi" ? "गोत्र" : "Gotra"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  value={booking.state}
+                  onChange={(e) => setBooking({ ...booking, state: e.target.value })}
+                  placeholder={lang === "hi" ? "राज्य *" : "State *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  value={booking.city}
+                  onChange={(e) => setBooking({ ...booking, city: e.target.value })}
+                  placeholder={lang === "hi" ? "शहर / गाँव *" : "City / Village *"}
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select
+                  value={booking.kathaType}
+                  onChange={(e) =>
+                    setBooking({ ...booking, kathaType: e.target.value })
+                  }
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                >
+                  {kathaPrograms.map((p) => (
+                    <option key={p.id} value={p.titleHi}>
+                      {lang === "hi" ? p.titleHi : p.titleEn}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={booking.monthDate}
+                  onChange={(e) =>
+                    setBooking({ ...booking, monthDate: e.target.value })
+                  }
+                  placeholder={
+                    lang === "hi" ? "संभावित माह / तिथि" : "Preferred month / date"
+                  }
+                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3 shadow transition cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappBooking}</span>
+              </button>
+            </form>
           </div>
         </section>
       </main>
