@@ -1,31 +1,23 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Flame,
-  BookOpen,
-  ShieldCheck,
-  MessageCircle,
   Phone,
-  ArrowRight,
-  Clock,
-  CheckCircle2,
-  Sparkles,
+  MessageCircle,
   Search,
-  MapPin,
-  X,
-  Calendar,
-  ChevronDown,
-  Users,
-  Pause,
-  Play,
+  Flame,
+  Clock,
+  Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  CheckCircle2,
+  BookOpen,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { siteContent } from "@/data/content";
 import {
   havanTiers,
-  posterServicesList,
   doshaRemedies,
   navagrahaMantras,
   type HavanTier,
@@ -33,284 +25,236 @@ import {
 import TrustStrip from "@/components/TrustStrip";
 import Footer from "@/components/Footer";
 
-type FilterMode = "all" | "havan" | "dosha" | "mantra";
+type FilterTab = "all" | "havan" | "dosha" | "mantras";
 
-const faqItems = [
-  {
-    qHi: "क्या हवन व पूजा के लिए पहले से बुकिंग जरूरी है?",
-    qEn: "Is advance booking required for Havan and Pooja?",
-    aHi: "हाँ, पंचांग अनुसार शुभ मुहूर्त, संकल्प और आवश्यक सामग्री की व्यवस्था के लिए Call या WhatsApp पर पहले बुकिंग करना उत्तम रहता है।",
-    aEn: "Yes, booking in advance via Call or WhatsApp helps align Panchang muhurat, sankalpa, and samagri.",
-  },
-  {
-    qHi: "क्या बाहर के शहर या गाँव में भी सेवा उपलब्ध है?",
-    qEn: "Do you travel outside Pidawa for rituals and Katha?",
-    aHi: "हाँ, पिड़ावा व झालावाड़ के साथ-साथ राजस्थान व अन्य क्षेत्रों में भी आवश्यकतानुसार सेवाएँ प्रदान की जाती हैं।",
-    aEn: "Yes, services are coordinated both locally in Pidawa/Jhalawar and in other regions upon enquiry.",
-  },
-  {
-    qHi: "दोष निवारण के लिए कुंडली या जन्म विवरण साथ रखना होगा?",
-    qEn: "Should I keep birth details handy for Dosha consultation?",
-    aHi: "जन्म तिथि, समय, जन्म स्थान और गोत्र की जानकारी होने से परामर्श अधिक सटीक व स्पष्ट रहता है।",
-    aEn: "Date, time, birthplace, and gotra help make consultation more accurate.",
-  },
-];
+interface MantraShape {
+  planetHi?: string;
+  planetEn?: string;
+  nameHi?: string;
+  nameEn?: string;
+  titleHi?: string;
+  titleEn?: string;
+  mantra?: string;
+  beejMantra?: string;
+  benefitHi?: string;
+  benefitEn?: string;
+  meaningHi?: string;
+  meaningEn?: string;
+  detailHi?: string;
+  detailEn?: string;
+}
+
+const coreServices = {
+  hi: [
+    {
+      id: "jyotish",
+      title: "ज्योतिष एवं जन्मपत्रिका",
+      meta: "45–60 मिनट • ऑनलाइन/ऑफलाइन",
+      desc: "जन्म समय, गोत्र व स्थान से हस्तलिखित/डिजिटल कुंडली, दशा-गोचर व उपाय परामर्श।",
+      image: "/images/services/jyotish.jpg",
+    },
+    {
+      id: "vivah",
+      title: "विवाह एवं कुंडली मिलान",
+      meta: "60 मिनट • लग्न व गुण मिलान",
+      desc: "अष्टकूट मिलान, मांगलिक/दोष परिहार जांच तथा विवाह व सगाई के शुभ मुहूर्त।",
+      image: "/images/services/vivah.jpg",
+    },
+    {
+      id: "pooja",
+      title: "पूजा एवं हवन अनुष्ठान",
+      meta: "45 मिनट – 3 घंटा • संकल्प सहित",
+      desc: "नवग्रह शांति, बगलामुखी अनुष्ठान व 4-स्तरीय हवन व्यवस्था।",
+      image: "/images/services/pooja.jpg",
+    },
+    {
+      id: "vastu",
+      title: "वास्तु एवं गृह शांति",
+      meta: "स्थल/नक्शा अनुसार",
+      desc: "घर, प्लॉट, दुकान व प्रतिष्ठान के लिए दिशा संतुलन, भूमि पूजन व गृह प्रवेश।",
+      image: "/images/services/vastu.jpg",
+    },
+  ],
+  en: [
+    {
+      id: "jyotish",
+      title: "Astrology & Kundli",
+      meta: "45–60 min • Online/Offline",
+      desc: "Handwritten/digital Janampatrika, dasha-transit review, and Vedic guidance.",
+      image: "/images/services/jyotish.jpg",
+    },
+    {
+      id: "vivah",
+      title: "Marriage & Kundli Matching",
+      meta: "60 min • Muhurat & Matching",
+      desc: "Ashtakoot matching, dosha cancellation checks, and wedding muhurat.",
+      image: "/images/services/vivah.jpg",
+    },
+    {
+      id: "pooja",
+      title: "Pooja & Havan Rituals",
+      meta: "45 min – 3 hrs • With Sankalpa",
+      desc: "Navagraha peace, Baglamukhi rites, and 4-tier Havan packages.",
+      image: "/images/services/pooja.jpg",
+    },
+    {
+      id: "vastu",
+      title: "Vastu & Griha Shanti",
+      meta: "Site / Plan Based",
+      desc: "Directional balance, Bhoomi Pujan, and Griha Pravesh for homes & shops.",
+      image: "/images/services/vastu.jpg",
+    },
+  ],
+};
 
 export default function ServicesPage() {
   const { lang } = useLanguage();
   const t = siteContent[lang];
 
-  const [bgImgSrc, setBgImgSrc] = useState("/images/about-bg.jpg");
-  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [query, setQuery] = useState("");
-  const [activeHavan, setActiveHavan] = useState<HavanTier | null>(
-    havanTiers[0]
-  );
-  const [autoCycle, setAutoCycle] = useState(true);
-  const [activeDoshaNum, setActiveDoshaNum] = useState<number>(1);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-
-  useEffect(() => {
-    if (!autoCycle || !activeHavan) return;
-    const timer = window.setInterval(() => {
-      setActiveHavan((prev) => {
-        if (!prev) return havanTiers[0];
-        const idx = havanTiers.findIndex((item) => item.id === prev.id);
-        return havanTiers[(idx + 1) % havanTiers.length];
-      });
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [autoCycle, activeHavan]);
+  const [selectedTierId, setSelectedTierId] = useState<string>(havanTiers[0].id);
 
   const whatsappBase = `https://wa.me/${t.whatsappNumber}?text=`;
+  const cleanQuery = query.trim().toLowerCase();
 
-  const makeWhatsappLink = (label: string, extra?: string) =>
+  const headerWhatsappUrl =
     whatsappBase +
     encodeURIComponent(
       lang === "hi"
-        ? `नमस्ते आचार्य जी, मुझे "${label}"${
-            extra ? ` (${extra})` : ""
-          } के बारे में बुकिंग व जानकारी चाहिए।`
-        : `Namaste Acharya Ji, I would like booking details for "${label}"${
-            extra ? ` (${extra})` : ""
-          }.`
+        ? "नमस्ते आचार्य जी, मुझे हवन पैकेज, दोष निवारण या ज्योतिष परामर्श की बुकिंग करनी है।"
+        : "Namaste Acharya Ji, I would like to book a Havan tier, Dosha remedy, or consultation."
     );
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const havanWhatsappUrl = (tier: HavanTier) =>
+    whatsappBase +
+    encodeURIComponent(
+      lang === "hi"
+        ? `नमस्ते आचार्य जी, मुझे "${tier.nameHi}" (${tier.dakshinaHi}, ${tier.durationHi}) की बुकिंग करनी है।`
+        : `Namaste Acharya Ji, I would like to book "${tier.nameEn}" (${tier.dakshinaEn}, ${tier.durationEn}).`
+    );
 
-  const filteredHavans = useMemo(() => {
-    if (!normalizedQuery) return havanTiers;
-    return havanTiers.filter((tier) =>
-      `${tier.nameHi} ${tier.nameEn} ${tier.tagHi} ${tier.tagEn} ${tier.samagriHi} ${tier.summaryHi}`
+  const filteredTiers = useMemo(() => {
+    if (!cleanQuery) return havanTiers;
+    return havanTiers.filter((item) =>
+      `${item.nameHi} ${item.nameEn} ${item.dakshinaHi} ${item.summaryHi} ${item.summaryEn}`
         .toLowerCase()
-        .includes(normalizedQuery)
+        .includes(cleanQuery)
     );
-  }, [normalizedQuery]);
+  }, [cleanQuery]);
 
   const filteredDoshas = useMemo(() => {
-    if (!normalizedQuery) return doshaRemedies;
-    return doshaRemedies.filter((d) =>
-      `${d.titleHi} ${d.titleEn} ${d.detailHi} ${d.detailEn}`
+    if (!cleanQuery) return doshaRemedies;
+    return doshaRemedies.filter((item) =>
+      `${item.titleHi} ${item.titleEn} ${item.detailHi} ${item.detailEn}`
         .toLowerCase()
-        .includes(normalizedQuery)
+        .includes(cleanQuery)
     );
-  }, [normalizedQuery]);
+  }, [cleanQuery]);
 
   const filteredMantras = useMemo(() => {
-    if (!normalizedQuery) return navagrahaMantras;
-    return navagrahaMantras.filter((m) =>
-      `${m.planetHi} ${m.planetEn} ${m.mantra}`
+    const list = navagrahaMantras as unknown as MantraShape[];
+    if (!cleanQuery) return list;
+    return list.filter((item) =>
+      `${item.planetHi ?? ""} ${item.planetEn ?? ""} ${item.nameHi ?? ""} ${item.nameEn ?? ""} ${item.titleHi ?? ""} ${item.titleEn ?? ""} ${item.mantra ?? ""} ${item.beejMantra ?? ""} ${item.benefitHi ?? ""} ${item.benefitEn ?? ""} ${item.meaningHi ?? ""} ${item.meaningEn ?? ""}`
         .toLowerCase()
-        .includes(normalizedQuery)
+        .includes(cleanQuery)
     );
-  }, [normalizedQuery]);
+  }, [cleanQuery]);
 
-  const selectedDosha =
-    doshaRemedies.find((d) => d.num === activeDoshaNum) ?? doshaRemedies[0];
-
-  const extraServices = posterServicesList[lang];
-
-  const prepCards = [
-    {
-      icon: Calendar,
-      title: lang === "hi" ? "शुभ मुहूर्त चयन" : "Muhurat Selection",
-      desc:
-        lang === "hi"
-          ? "पंचांग, तिथि व परिवार की सुविधा अनुसार समय तय किया जाता है।"
-          : "Timing aligned with Panchang and family availability.",
-    },
-    {
-      icon: Users,
-      title: lang === "hi" ? "गोत्र व संकल्प विवरण" : "Gotra & Sankalpa",
-      desc:
-        lang === "hi"
-          ? "संकल्प से पूर्व यजमान का नाम, गोत्र व उद्देश्य स्पष्ट किया जाता है।"
-          : "Yajman name, gotra, and intention are confirmed prior to sankalpa.",
-    },
-    {
-      icon: Sparkles,
-      title: lang === "hi" ? "सामग्री मार्गदर्शन" : "Samagri Guidance",
-      desc:
-        lang === "hi"
-          ? "प्रत्येक हवन वर्ग के अनुसार पूजन व आहुति सामग्री की पूर्व सूचना।"
-          : "Clear guidance on ritual and havan items for each tier.",
-    },
-  ];
+  const showHavan = activeTab === "all" || activeTab === "havan";
+  const showDosha = activeTab === "all" || activeTab === "dosha";
+  const showMantras = activeTab === "all" || activeTab === "mantras";
 
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7]">
-      {/* ROYAL HERO HEADER — CLEAR UNCROPPED BANNER ON MOBILE + DESKTOP */}
-      <section className="relative w-full border-b-4 border-amber-500 bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] overflow-x-clip">
-        <div className="relative w-full lg:aspect-[21/9] bg-[#3B0407]">
-          <img
-            src={bgImgSrc}
-            alt={`${t.brandName} ${t.brandSub}`}
-            onError={() => setBgImgSrc("/images/hero-banner.jpg")}
-            className="w-full max-w-full h-auto lg:h-full object-contain lg:object-cover lg:object-center block"
-          />
-
-          <div
-            className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#260204]/85 via-[#4A0508]/55 to-[#260204]/40 pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {/* Desktop Overlay */}
-          <div className="hidden lg:flex absolute inset-0 items-center px-8">
-            <div className="max-w-3xl space-y-3.5 text-amber-50">
-              <div className="inline-flex items-center gap-2 bg-[#2B0204]/85 border border-amber-400/70 px-4 py-1 rounded-full text-xs font-bold text-amber-200">
-                <span>{t.brandName}</span>
-                <span className="text-amber-400">•</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                  {lang === "hi" ? "पिड़ावा, राजस्थान" : "Pidawa, Rajasthan"}
+      {/* CLEAN EDITORIAL HEADER (NO BACKGROUND BANNER PHOTO) */}
+      <section className="w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#650A0F] to-[#2B0204] text-amber-50">
+        <div className="max-w-7xl mx-auto px-4 py-9 sm:py-12 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2.5 max-w-3xl">
+              <div className="inline-flex items-center gap-2 bg-black/35 border border-amber-400/60 px-3.5 py-1 rounded-full text-xs font-bold text-amber-200">
+                <Flame className="w-3.5 h-3.5 text-amber-300" />
+                <span>
+                  {lang === "hi"
+                    ? "पिड़ावा, राजस्थान • 15+ वर्ष वैदिक परंपरा"
+                    : "Pidawa, Rajasthan • 15+ Years Vedic Tradition"}
                 </span>
               </div>
 
-              <h1 className="text-4xl xl:text-5xl font-extrabold text-amber-200 leading-tight [text-shadow:_0_2px_12px_rgba(0,0,0,0.9)]">
-                {lang === "hi" ? "पूजा एवं हवन अनुष्ठान" : "Pooja & Havan Rituals"}
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-amber-200 leading-tight">
+                {lang === "hi"
+                  ? "पूजा, हवन एवं परामर्श सेवाएँ"
+                  : "Pooja, Havan & Advisory Services"}
               </h1>
 
-              <p className="text-base text-amber-100 leading-relaxed [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)]">
+              <p className="text-sm sm:text-base text-amber-100/95 leading-relaxed">
                 {lang === "hi"
-                  ? "आचार्य वशिष्ठ संजयनिवास तिवारी के मार्गदर्शन में हवन पैकेज, समस्त दोष निवारण, नवग्रह बीज मंत्र एवं संगीतमय कथाओं का संपूर्ण विवरण।"
-                  : "Complete guide to Havan tiers, Dosha Nivaran, Navagraha Beej Mantras, and musical Kathas."}
+                  ? "आचार्य वशिष्ठ संजयनिवास तिवारी के मार्गदर्शन में 4-स्तरीय हवन अनुष्ठान, समस्त दोष निवारण, नवग्रह बीज मंत्र व कुंडली/वास्तु सेवाएँ।"
+                  : "4-tier Havan rituals, complete Dosha Nivaran, Navagraha Beej Mantras, and Kundli/Vastu services under Acharya Vashishtha Sanjayniwas Tiwari."}
               </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <a
-                  href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-2 bg-[#7A0C12] hover:bg-[#5A080C] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-amber-300 shadow-lg transition"
-                >
-                  <Phone className="w-4 h-4 text-amber-300" />
-                  <span>{t.callNow}</span>
-                </a>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 bg-[#9B1C1C] hover:bg-[#7A0C12] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-amber-300 shadow-lg transition active:scale-[0.98]"
+              >
+                <Phone className="w-4 h-4 text-amber-300" />
+                <span>{t.callNow}</span>
+              </a>
 
-                <a
-                  href={makeWhatsappLink(
-                    lang === "hi"
-                      ? "पूजा एवं हवन अनुष्ठान"
-                      : "Pooja & Havan Rituals"
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-green-200 shadow-lg transition"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>{t.whatsappBooking}</span>
-                </a>
+              <a
+                href={headerWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-2.5 rounded-full border-2 border-green-200 shadow-lg transition active:scale-[0.98]"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{t.whatsappBooking}</span>
+              </a>
 
-                <Link
-                  href="/katha"
-                  className="inline-flex items-center gap-1.5 bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500 text-[#3B0407] font-extrabold text-sm px-5 py-2.5 rounded-full border-2 border-amber-100 shadow-lg hover:brightness-105 transition"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>
-                    {lang === "hi" ? "भागवत कथा पेज →" : "Bhagwat Katha →"}
-                  </span>
-                </Link>
-              </div>
+              <Link
+                href="/katha"
+                className="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#3B0407] font-extrabold text-sm px-5 py-2.5 rounded-full shadow-lg transition"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>{lang === "hi" ? "भागवत कथा पेज" : "Katha Page"}</span>
+              </Link>
             </div>
           </div>
-        </div>
 
-        {/* Mobile Stacked Hero Content (Photo stays 100% clear above) */}
-        <div className="lg:hidden px-3 py-5 text-center space-y-3 bg-gradient-to-b from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50">
-          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 bg-[#2B0204]/85 border border-amber-400/70 px-3 py-1 rounded-full text-[11px] font-bold text-amber-200">
-            <span>{t.brandName}</span>
-            <span className="text-amber-400">•</span>
-            <span>{lang === "hi" ? "पिड़ावा, राजस्थान" : "Pidawa, Rajasthan"}</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-amber-200 leading-tight">
-            {lang === "hi" ? "पूजा एवं हवन अनुष्ठान" : "Pooja & Havan Rituals"}
-          </h1>
-
-          <p className="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
-            {lang === "hi"
-              ? "आचार्य वशिष्ठ संजयनिवास तिवारी के मार्गदर्शन में हवन पैकेज, समस्त दोष निवारण, नवग्रह बीज मंत्र एवं संगीतमय कथाएँ।"
-              : "Havan tiers, Dosha Nivaran, Navagraha Beej Mantras & musical Kathas."}
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 max-w-sm mx-auto pt-1">
-            <a
-              href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
-              className="inline-flex items-center justify-center gap-2 bg-[#7A0C12] text-white font-bold text-sm px-4 py-2.5 rounded-full border-2 border-amber-300"
-            >
-              <Phone className="w-4 h-4 text-amber-300" />
-              <span>{t.callNow}</span>
-            </a>
-
-            <a
-              href={makeWhatsappLink(
-                lang === "hi" ? "पूजा एवं हवन अनुष्ठान" : "Pooja & Havan Rituals"
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#16A34A] text-white font-bold text-sm px-4 py-2.5 rounded-full border-2 border-green-200"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{t.whatsappBooking}</span>
-            </a>
-
-            <Link
-              href="/katha"
-              className="inline-flex items-center justify-center gap-1.5 bg-amber-400 text-[#3B0407] font-extrabold text-sm px-4 py-2.5 rounded-full"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>{lang === "hi" ? "भागवत कथा →" : "Bhagwat Katha →"}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Filter Pills + Search Bar */}
-        <div className="bg-[#3B0407] border-t-2 border-amber-400/70 px-3 sm:px-6 py-3">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* FILTER PILLS + SEARCH */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-amber-400/30">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
               {(
                 [
-                  { id: "all", hi: "सभी सेवाएँ", en: "All" },
+                  { id: "all", hi: "सभी सेवाएँ", en: "All Services" },
                   { id: "havan", hi: "हवन पैकेज", en: "Havan Tiers" },
-                  { id: "dosha", hi: "समस्त दोष निवारण", en: "Dosha Nivaran" },
-                  { id: "mantra", hi: "नवग्रह मंत्र", en: "Mantras" },
+                  { id: "dosha", hi: "समस्त दोष निवारण", en: "Dosha Remedies" },
+                  { id: "mantras", hi: "नवग्रह मंत्र", en: "Navagraha Mantras" },
                 ] as const
-              ).map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setFilterMode(pill.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border transition cursor-pointer ${
-                    filterMode === pill.id
-                      ? "bg-amber-400 text-[#3B0407] border-amber-100 shadow-md"
-                      : "bg-[#2B0204]/80 text-amber-100 border-amber-400/50 hover:bg-[#5A080C]"
-                  }`}
-                >
-                  {lang === "hi" ? pill.hi : pill.en}
-                </button>
-              ))}
+              ).map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 whitespace-nowrap transition cursor-pointer ${
+                      active
+                        ? "bg-amber-400 text-[#3B0407] border-amber-200 shadow-md"
+                        : "bg-[#2B0204]/80 text-amber-100 border-amber-400/50 hover:border-amber-300"
+                    }`}
+                  >
+                    {lang === "hi" ? tab.hi : tab.en}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="relative w-full md:w-64">
-              <Search className="w-4 h-4 text-amber-300 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-amber-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={query}
@@ -318,9 +262,9 @@ export default function ServicesPage() {
                 placeholder={
                   lang === "hi"
                     ? "हवन, दोष या मंत्र खोजें..."
-                    : "Search havan, dosha..."
+                    : "Search havan, dosha, mantra..."
                 }
-                className="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#2B0204]/85 border border-amber-400/70 text-xs sm:text-sm text-amber-50 placeholder:text-amber-200/60 focus:outline-none focus:border-amber-300"
+                className="w-full rounded-full bg-[#240204]/90 border border-amber-400/70 pl-10 pr-4 py-2 text-xs sm:text-sm text-amber-50 placeholder:text-amber-200/60 focus:outline-none focus:border-amber-300"
               />
             </div>
           </div>
@@ -328,531 +272,302 @@ export default function ServicesPage() {
       </section>
 
       <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-5 py-10 w-full space-y-12">
-        {/* 1. HAVAN & MAHAKMANTR ANUSHTHAN */}
-        {(filterMode === "all" || filterMode === "havan") && (
-          <section
-            id="havan-packages"
-            className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500 p-5 sm:p-7 shadow-xl space-y-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center shrink-0 border border-amber-400 motion-safe:animate-pulse">
-                  <Flame className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase text-amber-800">
-                    ||{" "}
-                    {lang === "hi"
-                      ? "वैदिक एवं तांत्रिक हवन"
-                      : "VEDIC & TANTRIC HAVAN"}{" "}
-                    ||
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-                    {lang === "hi"
-                      ? "हवन एवं महामंत्र अनुष्ठान सेवाएँ"
-                      : "Havan & Mahamantra Anushthan"}
-                  </h2>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setAutoCycle((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#FFF2D4] text-[#6E0D12] px-3.5 py-1.5 rounded-full border border-amber-400 hover:bg-amber-200 transition cursor-pointer"
-              >
-                {autoCycle ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5" />
-                    <span>
-                      {lang === "hi" ? "ऑटो-स्विच चालू" : "Auto-Switch On"}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5" />
-                    <span>
-                      {lang === "hi" ? "ऑटो-स्विच रोकें" : "Auto-Switch Paused"}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {filteredHavans.length === 0 ? (
-              <p className="text-sm text-[#4A0508] py-4 text-center">
+        {/* CORE ADVISORY CARDS */}
+        {activeTab === "all" && !cleanQuery && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
                 {lang === "hi"
-                  ? "खोज के अनुसार कोई हवन नहीं मिला।"
-                  : "No matching Havan found."}
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {filteredHavans.map((tier) => {
-                  const title = lang === "hi" ? tier.nameHi : tier.nameEn;
-                  const isSelected = activeHavan?.id === tier.id;
-                  return (
-                    <div
-                      key={tier.id}
-                      id={tier.id}
-                      onClick={() => {
-                        setAutoCycle(false);
-                        setActiveHavan(tier);
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setAutoCycle(false);
-                          setActiveHavan(tier);
-                        }
-                      }}
-                      className={`rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between gap-4 scroll-mt-24 cursor-pointer ${
-                        isSelected
-                          ? "bg-gradient-to-b from-[#FFF2D4] to-[#FFFDF8] border-[3px] border-[#6E0D12] ring-2 ring-amber-400 shadow-2xl -translate-y-1"
-                          : "bg-gradient-to-b from-[#FFFDF8] to-[#FFF6E2] border-2 border-amber-500/80 shadow-md hover:shadow-xl hover:-translate-y-1"
-                      }`}
-                    >
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-extrabold bg-[#4A0508] text-amber-200 px-3 py-1 rounded-full border border-amber-400/70">
-                            {lang === "hi" ? tier.tagHi : tier.tagEn}
-                          </span>
-                          <span className="text-base font-extrabold text-[#6E0D12] bg-[#FFF2D4] px-3 py-1 rounded-full border border-amber-500">
-                            {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
-                          </span>
-                        </div>
-
-                        <h3 className="text-base sm:text-lg font-extrabold text-[#3B0407] leading-snug">
-                          {title}
-                        </h3>
-
-                        <p className="text-xs text-[#4A0508] leading-relaxed">
-                          {lang === "hi" ? tier.summaryHi : tier.summaryEn}
-                        </p>
-
-                        <div className="rounded-xl bg-[#FFFDF8] border border-amber-300 px-3 py-2 flex items-center gap-2 text-xs font-bold text-[#4A0508]">
-                          <Clock className="w-4 h-4 text-[#7A0C12] shrink-0" />
-                          <span>
-                            {lang === "hi" ? "समय:" : "Time:"}{" "}
-                            {lang === "hi" ? tier.durationHi : tier.durationEn}
-                          </span>
-                        </div>
-
-                        <div className="rounded-xl bg-[#FFF8E7] border border-amber-300 px-3 py-2 flex items-start gap-2 text-xs text-[#4A0508]">
-                          <Sparkles className="w-4 h-4 text-[#7A0C12] shrink-0 mt-0.5" />
-                          <span>
-                            <strong>
-                              {lang === "hi" ? "सामग्री:" : "Samagri:"}
-                            </strong>{" "}
-                            {lang === "hi" ? tier.samagriHi : tier.samagriEn}
-                          </span>
-                        </div>
-                      </div>
-
-                      <a
-                        href={makeWhatsappLink(
-                          title,
-                          `${
-                            lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn
-                          }, ${
-                            lang === "hi" ? tier.durationHi : tier.durationEn
-                          }`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#5A080C] via-[#7D1016] to-[#5A080C] hover:brightness-110 text-amber-200 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-amber-400 shadow transition"
-                      >
-                        <MessageCircle className="w-4 h-4 text-green-300" />
-                        <span>{lang === "hi" ? "बुक करें →" : "Book Now →"}</span>
-                      </a>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Selected Havan Inspector Drawer */}
-            {activeHavan && (
-              <div className="rounded-2xl bg-gradient-to-r from-[#3B0407] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4 transition-all">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-amber-300">
-                      {lang === "hi"
-                        ? "चयनित हवन का विस्तृत विधान"
-                        : "Selected Havan Inspector"}
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
-                      {lang === "hi" ? activeHavan.nameHi : activeHavan.nameEn}{" "}
-                      <span className="text-amber-300">
-                        (
-                        {lang === "hi"
-                          ? activeHavan.dakshinaHi
-                          : activeHavan.dakshinaEn}
-                        )
-                      </span>
-                    </h3>
-                    <p className="text-xs sm:text-sm text-amber-100">
-                      {lang === "hi"
-                        ? activeHavan.idealForHi
-                        : activeHavan.idealForEn}{" "}
-                      •{" "}
-                      {lang === "hi"
-                        ? activeHavan.durationHi
-                        : activeHavan.durationEn}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAutoCycle(false);
-                      setActiveHavan(null);
-                    }}
-                    aria-label="Close inspector"
-                    className="w-8 h-8 rounded-full bg-[#2B0204] border border-amber-400/60 flex items-center justify-center text-amber-200 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                  {(lang === "hi"
-                    ? activeHavan.vidhiHi
-                    : activeHavan.vidhiEn
-                  ).map((point) => (
-                    <div
-                      key={point}
-                      className="rounded-xl bg-[#2B0204]/85 border border-amber-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Quick Havan Comparison Table */}
-            <div className="overflow-x-auto rounded-2xl border border-amber-400/80 bg-[#FFF8E7]">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-[#5A080C] text-amber-200">
-                  <tr>
-                    <th className="py-2.5 px-4 font-extrabold">
-                      {lang === "hi" ? "हवन वर्ग" : "Tier"}
-                    </th>
-                    <th className="py-2.5 px-4 font-extrabold">
-                      {lang === "hi" ? "दक्षिणा" : "Offering"}
-                    </th>
-                    <th className="py-2.5 px-4 font-extrabold">
-                      {lang === "hi" ? "समय" : "Duration"}
-                    </th>
-                    <th className="py-2.5 px-4 font-extrabold">
-                      {lang === "hi" ? "मुख्य उपयोग" : "Best For"}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-amber-300/60 text-[#3B0407]">
-                  {havanTiers.map((tier) => (
-                    <tr
-                      key={tier.id}
-                      onClick={() => {
-                        setAutoCycle(false);
-                        setActiveHavan(tier);
-                      }}
-                      className="hover:bg-amber-100/70 transition cursor-pointer"
-                    >
-                      <td className="py-2.5 px-4 font-bold text-[#6E0D12]">
-                        {lang === "hi" ? tier.nameHi : tier.nameEn}
-                      </td>
-                      <td className="py-2.5 px-4 font-extrabold">
-                        {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        {lang === "hi" ? tier.durationHi : tier.durationEn}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        {lang === "hi" ? tier.idealForHi : tier.idealForEn}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Other Major Services List */}
-            <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#750E13] to-[#4A0508] text-amber-50 p-5 sm:p-6 border-2 border-amber-400 space-y-3">
-              <h3 className="text-lg sm:text-xl font-extrabold text-amber-300">
-                {lang === "hi" ? "अन्य प्रमुख सेवाएँ" : "Other Key Services"}
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {extraServices.map((line) => (
-                  <div
-                    key={line}
-                    className="flex items-start gap-2.5 bg-[#3B0407]/85 px-4 py-2.5 rounded-xl border border-amber-400/40 text-xs sm:text-sm"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                    <span>{line}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* PREPARATION / BOOKING PROCESS STRIP */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {prepCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={card.title}
-                className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 p-5 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all space-y-2"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center border border-amber-400">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-extrabold text-[#6E0D12]">
-                  {card.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
-                  {card.desc}
-                </p>
-              </div>
-            );
-          })}
-        </section>
-
-        {/* 2. SAMAST DOSHA NIVARAN */}
-        {(filterMode === "all" || filterMode === "dosha") && (
-          <section
-            id="pooja-dosha"
-            className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 sm:p-7 shadow-xl space-y-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#6E0D12] text-amber-300 flex items-center justify-center shrink-0 border border-amber-400">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-bold uppercase text-amber-900">
-                    {lang === "hi" ? "पूजा विधान" : "POOJA & REMEDIES"}
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-                    {lang === "hi"
-                      ? "समस्त दोष निवारण"
-                      : "Complete Dosha Nivaran"}
-                  </h2>
-                </div>
-              </div>
-
+                  ? "ज्योतिष, विवाह एवं वास्तु परामर्श"
+                  : "Jyotish, Marriage & Vastu Advisory"}
+              </h2>
               <Link
-                href="/dosha-nivaran"
-                className="inline-flex items-center gap-1.5 bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 font-bold text-xs sm:text-sm px-4 py-2 rounded-full border border-amber-400 transition"
+                href="/vastu"
+                className="text-xs sm:text-sm font-extrabold text-[#6E0D12] hover:underline inline-flex items-center gap-1"
               >
-                <span>{lang === "hi" ? "पूर्ण पेज व मंत्र" : "Full Page"}</span>
+                <span>{lang === "hi" ? "वास्तु गाइड" : "Vastu Guide"}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            {filteredDoshas.length === 0 ? (
-              <p className="text-sm text-[#4A0508] py-4 text-center">
-                {lang === "hi"
-                  ? "खोज के अनुसार कोई दोष निवारण नहीं मिला।"
-                  : "No matching Dosha remedy found."}
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {filteredDoshas.map((item) => {
-                  const title = lang === "hi" ? item.titleHi : item.titleEn;
-                  const active = item.num === activeDoshaNum;
-                  return (
-                    <div
-                      key={item.num}
-                      onClick={() => setActiveDoshaNum(item.num)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setActiveDoshaNum(item.num);
-                        }
-                      }}
-                      className={`rounded-xl p-4 transition-all flex flex-col justify-between gap-2.5 cursor-pointer ${
-                        active
-                          ? "bg-white border-2 border-[#6E0D12] shadow-lg ring-2 ring-amber-400"
-                          : "bg-[#FFFDF8] border border-amber-400/80 hover:shadow-md hover:-translate-y-0.5"
-                      }`}
-                    >
-                      <div className="space-y-1.5">
-                        <h3 className="text-sm font-extrabold text-[#6E0D12] leading-snug">
-                          {title}
-                        </h3>
-                        <p className="text-xs text-[#4A0508] leading-relaxed">
-                          {lang === "hi" ? item.detailHi : item.detailEn}
-                        </p>
-                      </div>
-
-                      <a
-                        href={makeWhatsappLink(title)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15803D] hover:underline"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>
-                          {lang === "hi"
-                            ? "WhatsApp पर पूछें"
-                            : "Enquire on WhatsApp"}
-                        </span>
-                      </a>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Selected Dosha Highlight Bar */}
-            <div className="rounded-xl bg-[#FFFDF8] border-2 border-amber-500 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-0.5">
-                <p className="text-sm font-extrabold text-[#6E0D12]">
-                  {lang === "hi"
-                    ? selectedDosha.titleHi
-                    : selectedDosha.titleEn}
-                </p>
-                <p className="text-xs text-[#4A0508]">
-                  {lang === "hi"
-                    ? selectedDosha.detailHi
-                    : selectedDosha.detailEn}
-                </p>
-              </div>
-              <a
-                href={makeWhatsappLink(
-                  lang === "hi"
-                    ? selectedDosha.titleHi
-                    : selectedDosha.titleEn
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full shrink-0 transition"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>{lang === "hi" ? "परामर्श लें" : "Consult Now"}</span>
-              </a>
-            </div>
-          </section>
-        )}
-
-        {/* 3. NAVAGRAHA BEEJ MANTRAS */}
-        {(filterMode === "all" || filterMode === "mantra") && (
-          <section
-            id="mantra-section"
-            className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500 p-5 sm:p-7 shadow-lg space-y-4"
-          >
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-              {lang === "hi" ? "नवग्रह बीज मंत्र" : "Navagraha Beej Mantras"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredMantras.map((m) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {coreServices[lang].map((srv) => (
                 <div
-                  key={m.planetEn}
-                  className="rounded-xl bg-[#FFF8E7] border border-amber-400 px-4 py-3 hover:shadow-md transition"
+                  key={srv.id}
+                  id={srv.id}
+                  className="group rounded-2xl bg-[#FFFDF8] border-2 border-amber-500/80 hover:border-[#6E0D12] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between"
                 >
-                  <p className="text-xs font-extrabold text-[#6E0D12]">
-                    {lang === "hi" ? m.planetHi : m.planetEn}
-                  </p>
-                  <p className="text-xs sm:text-sm font-semibold text-[#3A190C] mt-0.5">
-                    {m.mantra}
-                  </p>
+                  <div>
+                    <div className="aspect-[16/10] bg-[#3B0407] overflow-hidden border-b border-amber-400/60">
+                      <img
+                        src={srv.image}
+                        alt={srv.title}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-4 space-y-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        <Clock className="w-3 h-3" />
+                        {srv.meta}
+                      </span>
+                      <h3 className="text-base font-extrabold text-[#6E0D12]">
+                        {srv.title}
+                      </h3>
+                      <p className="text-xs text-[#4A0508] leading-relaxed">
+                        {srv.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-4 pb-4">
+                    <a
+                      href={
+                        whatsappBase +
+                        encodeURIComponent(
+                          lang === "hi"
+                            ? `नमस्ते आचार्य जी, मुझे "${srv.title}" की बुकिंग करनी है।`
+                            : `Namaste Acharya Ji, I would like to book "${srv.title}".`
+                        )
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#6E0D12] hover:bg-[#4A0508] text-amber-200 text-xs font-extrabold py-2.5 transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 text-green-300" />
+                      <span>{lang === "hi" ? "बुक करें" : "Book Now"}</span>
+                    </a>
+                  </div>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* 4. FAQ ACCORDION */}
-        <section className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-500 p-5 sm:p-7 shadow-lg space-y-4">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#6E0D12]">
-            {lang === "hi" ? "सामान्य प्रश्न (FAQ)" : "Frequently Asked Questions"}
-          </h2>
-          <div className="space-y-2.5">
-            {faqItems.map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={faq.qEn}
-                  className="rounded-xl border border-amber-400 bg-[#FFF8E7] overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left font-extrabold text-sm text-[#4A0508] cursor-pointer"
-                  >
-                    <span>{lang === "hi" ? faq.qHi : faq.qEn}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#6E0D12] shrink-0 transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-3.5 text-xs sm:text-sm text-[#3A190C] border-t border-amber-300/70 pt-2">
-                      {lang === "hi" ? faq.aHi : faq.aEn}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 5. DEDICATED KATHA PAGE REDIRECT */}
-        <section className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#750E13] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-7 shadow-xl">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <div className="md:col-span-3">
-              <div className="aspect-[4/3] rounded-xl overflow-hidden border-2 border-amber-300 bg-amber-100">
-                <img
-                  src="/images/services/katha.jpg"
-                  alt="श्रीमद्भागवत कथा"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <div className="md:col-span-9 space-y-2.5 text-center md:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
-                <BookOpen className="w-4 h-4" />
-                <span>
-                  {lang === "hi" ? "समर्पित कथा पेज" : "DEDICATED KATHA PAGE"}
-                </span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-amber-200">
+        {/* 4-TIER HAVAN PACKAGES */}
+        {showHavan && (
+          <section id="havan-tiers" className="space-y-4">
+            <div className="flex items-center gap-2 text-[#6E0D12]">
+              <Flame className="w-5 h-5 text-amber-600" />
+              <h2 className="text-xl sm:text-2xl font-extrabold">
                 {lang === "hi"
-                  ? "श्रीमद्भागवत कथा आयोजन एवं बुकिंग"
-                  : "Shrimad Bhagwat Katha Booking & Details"}
+                  ? "हवन अनुष्ठान पैकेज (4 वर्ग)"
+                  : "Havan Anushthan Tiers"}
               </h2>
-              <p className="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
-                {lang === "hi"
-                  ? "संगीतमय श्रीमद्भागवत कथा, शिव महापुराण, श्रीराम कथा, नानी बाई रो मायरो एवं सत्यनारायण कथा के लिए समर्पित पेज खोलें।"
-                  : "Open the dedicated Katha page for Shrimad Bhagwat, Shiv Mahapuran, Shriram Katha, Nani Bai Ro Mayro & Satyanarayan Katha."}
-              </p>
-              <div className="pt-1">
-                <Link
-                  href="/katha"
-                  className="inline-flex items-center gap-2 bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500 text-[#4A0508] font-extrabold text-sm px-6 py-2.5 rounded-full border-2 border-amber-100 shadow-lg hover:brightness-105 transition"
-                >
-                  <span>
-                    {lang === "hi"
-                      ? "श्रीमद्भागवत कथा पेज पर जाएं"
-                      : "Go to Bhagwat Katha Page"}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
             </div>
-          </div>
-        </section>
+
+            {filteredTiers.length === 0 ? (
+              <p className="text-sm text-[#4A0508] bg-[#FFFDF8] border border-amber-400 rounded-2xl p-5">
+                {lang === "hi"
+                  ? "इस खोज से मेल खाता हवन पैकेज नहीं मिला।"
+                  : "No matching Havan tier found."}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {filteredTiers.map((tier, idx) => {
+                  const isSelected = selectedTierId === tier.id;
+                  return (
+                    <div
+                      key={tier.id}
+                      id={tier.id}
+                      onClick={() => setSelectedTierId(tier.id)}
+                      className={`group rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between gap-4 cursor-pointer ${
+                        isSelected
+                          ? "bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-300 shadow-2xl"
+                          : "bg-[#FFFDF8] text-[#3B0407] border-2 border-amber-500/80 hover:border-[#6E0D12] shadow-lg hover:shadow-2xl"
+                      }`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`text-[11px] font-extrabold px-3 py-0.5 rounded-full ${
+                              isSelected
+                                ? "bg-amber-400 text-[#3B0407]"
+                                : "bg-[#6E0D12] text-amber-200"
+                            }`}
+                          >
+                            0{idx + 1} •{" "}
+                            {lang === "hi" ? tier.durationHi : tier.durationEn}
+                          </span>
+                          <span
+                            className={`text-lg sm:text-xl font-extrabold ${
+                              isSelected ? "text-amber-300" : "text-[#6E0D12]"
+                            }`}
+                          >
+                            {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
+                          </span>
+                        </div>
+
+                        <h3
+                          className={`text-xl font-extrabold ${
+                            isSelected ? "text-amber-200" : "text-[#6E0D12]"
+                          }`}
+                        >
+                          {lang === "hi" ? tier.nameHi : tier.nameEn}
+                        </h3>
+
+                        <p
+                          className={`text-xs sm:text-sm leading-relaxed ${
+                            isSelected ? "text-amber-100/95" : "text-[#4A0508]"
+                          }`}
+                        >
+                          {lang === "hi" ? tier.summaryHi : tier.summaryEn}
+                        </p>
+
+                        <ul className="space-y-1.5 pt-1">
+                          {(lang === "hi"
+                            ? tier.vidhiHi
+                            : tier.vidhiEn
+                          ).map((point) => (
+                            <li
+                              key={point}
+                              className="flex items-start gap-2 text-xs font-semibold"
+                            >
+                              <CheckCircle2
+                                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                                  isSelected ? "text-amber-300" : "text-[#6E0D12]"
+                                }`}
+                              />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-amber-400/30">
+                        <span
+                          className={`text-[11px] font-bold ${
+                            isSelected ? "text-amber-200" : "text-amber-900"
+                          }`}
+                        >
+                          {lang === "hi" ? tier.idealForHi : tier.idealForEn}
+                        </span>
+                        <a
+                          href={havanWhatsappUrl(tier)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold px-4 py-2 rounded-full shadow transition"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>
+                            {lang === "hi" ? "WhatsApp बुकिंग" : "Book Now"}
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* DOSHA NIVARAN */}
+        {showDosha && (
+          <section id="pooja-dosha" className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#6E0D12]">
+                <ShieldCheck className="w-5 h-5 text-amber-700" />
+                <h2 className="text-xl sm:text-2xl font-extrabold">
+                  {lang === "hi"
+                    ? "समस्त दोष निवारण"
+                    : "Complete Dosha Nivaran"}
+                </h2>
+              </div>
+              <Link
+                href="/dosha-nivaran"
+                className="text-xs sm:text-sm font-extrabold text-[#6E0D12] hover:underline"
+              >
+                {lang === "hi" ? "पूर्ण पेज →" : "Full Page →"}
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredDoshas.map((d) => (
+                <div
+                  key={d.num}
+                  className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] p-5 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <span className="inline-block text-[10px] font-extrabold bg-[#FFF2D4] text-[#6E0D12] border border-amber-400 px-2.5 py-0.5 rounded-full">
+                      #{d.num}
+                    </span>
+                    <h3 className="text-base font-extrabold text-[#6E0D12]">
+                      {lang === "hi" ? d.titleHi : d.titleEn}
+                    </h3>
+                    <p className="text-xs text-[#4A0508] leading-relaxed">
+                      {lang === "hi" ? d.detailHi : d.detailEn}
+                    </p>
+                  </div>
+                  <a
+                    href={
+                      whatsappBase +
+                      encodeURIComponent(
+                        lang === "hi"
+                          ? `नमस्ते आचार्य जी, ${d.titleHi} के निवारण हेतु परामर्श चाहिए।`
+                          : `Namaste Acharya Ji, need guidance for ${d.titleEn}.`
+                      )
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16A34A] hover:underline"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>{lang === "hi" ? "परामर्श लें" : "Consult Now"}</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* NAVAGRAHA MANTRAS */}
+        {showMantras && (
+          <section id="navagraha-mantras" className="space-y-4">
+            <div className="flex items-center gap-2 text-[#6E0D12]">
+              <Sparkles className="w-5 h-5 text-amber-600" />
+              <h2 className="text-xl sm:text-2xl font-extrabold">
+                {lang === "hi"
+                  ? "नवग्रह बीज मंत्र एवं शांति"
+                  : "Navagraha Beej Mantras"}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {filteredMantras.map((m, idx) => {
+                const heading =
+                  lang === "hi"
+                    ? m.planetHi ?? m.nameHi ?? m.titleHi ?? ""
+                    : m.planetEn ?? m.nameEn ?? m.titleEn ?? "";
+                const chant = m.mantra ?? m.beejMantra ?? "";
+                const note =
+                  lang === "hi"
+                    ? m.benefitHi ?? m.meaningHi ?? m.detailHi ?? ""
+                    : m.benefitEn ?? m.meaningEn ?? m.detailEn ?? "";
+
+                return (
+                  <div
+                    key={heading || idx}
+                    className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500/80 hover:border-[#6E0D12] p-5 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 space-y-2"
+                  >
+                    <h3 className="text-base font-extrabold text-[#6E0D12]">
+                      {heading}
+                    </h3>
+                    {chant && (
+                      <p className="text-xs sm:text-sm font-bold text-[#3B0407] bg-[#FFFDF8] border border-amber-300 rounded-xl px-3 py-2">
+                        {chant}
+                      </p>
+                    )}
+                    {note && (
+                      <p className="text-xs text-[#4A0508] leading-relaxed">
+                        {note}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </main>
 
       <TrustStrip />
