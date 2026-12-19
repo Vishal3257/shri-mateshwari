@@ -253,61 +253,6 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   ],
 };
 
-const heroSlides = {
-  hi: [
-    {
-      badge: "प्रमुख आयोजन",
-      title: "संगीतमय श्रीमद्भागवत कथा महोत्सव",
-      subtitle: "कलश यात्रा, व्यास पूजन व दैनिक आरती के साथ 7 दिवसीय विधान",
-      image: "/images/services/katha.jpg",
-      fallback: "/images/services/acharya.jpg",
-      caption: "आचार्य जी एवं दिशा तिवारी शास्त्री",
-    },
-    {
-      badge: "दोष निवारण",
-      title: "महामृत्युंजय जाप एवं नवग्रह हवन",
-      subtitle: "स्वास्थ्य, सुख-शांति व ग्रह संतुलन हेतु शास्त्रसम्मत अनुष्ठान",
-      image: "/images/services/pooja.jpg",
-      fallback: "/images/services/acharya.jpg",
-      caption: "हवन एवं महामंत्र अनुष्ठान",
-    },
-    {
-      badge: "दिशा व ऊर्जा",
-      title: "वास्तु शास्त्र एवं गृह प्रवेश पूजन",
-      subtitle: "नए घर, दुकान व प्रतिष्ठान के लिए शुभ मुहूर्त व परामर्श",
-      image: "/images/services/acharya.jpg",
-      fallback: "/images/services/vastu.jpg",
-      caption: "आचार्य वशिष्ठ संजयनिवास तिवारी • पिड़ावा",
-    },
-  ],
-  en: [
-    {
-      badge: "Signature Event",
-      title: "Musical Shrimad Bhagwat Katha",
-      subtitle: "7-day recital with Kalash Yatra, Vyas Pooja & evening Aarti",
-      image: "/images/services/katha.jpg",
-      fallback: "/images/services/acharya.jpg",
-      caption: "Acharya Ji & Disha Tiwari Shastri",
-    },
-    {
-      badge: "Dosha Remedies",
-      title: "Mahamrityunjaya Jaap & Navagraha Havan",
-      subtitle: "Vedic rituals for health, peace, and planetary balance",
-      image: "/images/services/pooja.jpg",
-      fallback: "/images/services/acharya.jpg",
-      caption: "Havan & Mahamantra Rituals",
-    },
-    {
-      badge: "Space & Energy",
-      title: "Vastu Shastra & Griha Pravesh",
-      subtitle: "Muhurat and guidance for homes, shops & establishments",
-      image: "/images/services/acharya.jpg",
-      fallback: "/images/services/vastu.jpg",
-      caption: "Acharya Vashishtha Sanjayniwas Tiwari • Pidawa",
-    },
-  ],
-};
-
 const reviewsData = {
   hi: [
     {
@@ -366,11 +311,8 @@ export default function HomePage() {
   const t = siteContent[lang];
   const services = servicesData[lang];
   const points = aboutPointsData[lang];
-  const slides = heroSlides[lang];
   const reviews = reviewsData[lang];
 
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [autoSlide, setAutoSlide] = useState(true);
   const [autoCycleHavan, setAutoCycleHavan] = useState(true);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
     servicesData.hi[0].id
@@ -384,14 +326,6 @@ export default function HomePage() {
   const [acharyaImgSrc, setAcharyaImgSrc] = useState(
     "/images/services/acharya.jpg"
   );
-
-  useEffect(() => {
-    if (!autoSlide) return;
-    const id = window.setInterval(() => {
-      setSlideIdx((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-    }, 5500);
-    return () => window.clearInterval(id);
-  }, [autoSlide, slides.length]);
 
   useEffect(() => {
     if (!autoCycleHavan || !selectedHavan) return;
@@ -443,24 +377,27 @@ export default function HomePage() {
         : `Namaste Acharya Ji, I need booking & ritual details for "${tier.nameEn}" (${tier.dakshinaEn}, ${tier.durationEn}).`
     );
 
-  const prevSlide = () => {
-    setAutoSlide(false);
-    setSlideIdx((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
-  };
-  const nextSlide = () => {
-    setAutoSlide(false);
-    setSlideIdx((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
-  };
-
-  const activeSlide = slides[slideIdx];
-
   return (
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#FFF8E7] scroll-smooth">
-      {/* ROYAL EDITORIAL HERO (NO FULL-BLEED POSTER BANNER) */}
-      <section className="relative w-full max-w-full border-b-4 border-amber-500 bg-gradient-to-br from-[#340305] via-[#5F0A0F] to-[#2B0204] text-amber-50 overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+      {/* ROYAL EDITORIAL HERO (BAGLAMUKHI RED BACKGROUND + STATIC FRAME) */}
+      <section className="relative w-full max-w-full border-b-4 border-amber-500 bg-[#2B0204] text-amber-50 overflow-hidden">
+        <img
+          src="/images/gallery/baglamukhi-red.jpg"
+          alt=""
+          aria-hidden="true"
+          onError={(e) => {
+            e.currentTarget.src = "/images/logo.jpg";
+          }}
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center scale-105 blur-[2px] opacity-35"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#260204]/92 via-[#4A0508]/78 to-[#260204]/85"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           <div className="lg:col-span-7 space-y-3.5 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 bg-black/30 border border-amber-400/60 px-3.5 py-1 rounded-full text-xs font-bold text-amber-200">
+            <div className="inline-flex items-center gap-2 bg-black/35 border border-amber-400/60 px-3.5 py-1 rounded-full text-xs font-bold text-amber-200">
               <Award className="w-3.5 h-3.5 text-amber-300" />
               <span>
                 {lang === "hi"
@@ -511,97 +448,45 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-[#240204]/90 border-2 border-amber-400/75 p-2.5 shadow-2xl max-w-md mx-auto">
+            <div className="rounded-3xl bg-[#240204]/90 border-2 border-amber-400/80 p-2.5 shadow-2xl max-w-md mx-auto">
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#3B0407]">
                 <img
-                  src={activeSlide.image}
-                  alt={activeSlide.caption}
+                  src="/images/gallery/baglamukhi-red.jpg"
+                  alt={
+                    lang === "hi"
+                      ? "माँ बगलामुखी — लाल श्रृंगार दर्शन"
+                      : "Maa Baglamukhi — Crimson Shringar"
+                  }
                   onError={(e) => {
-                    e.currentTarget.src = activeSlide.fallback;
+                    e.currentTarget.src = "/images/logo.jpg";
                   }}
-                  className="w-full h-full object-cover object-top transition duration-500"
+                  className="w-full h-full object-cover object-top"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3 flex items-center justify-between gap-2">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3">
                   <span className="text-xs font-extrabold text-amber-200">
-                    {activeSlide.caption}
+                    {lang === "hi"
+                      ? "माँ बगलामुखी — लाल श्रृंगार दर्शन"
+                      : "Maa Baglamukhi — Crimson Shringar"}
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={prevSlide}
-                      aria-label="Previous hero image"
-                      className="w-7 h-7 rounded-full bg-black/60 text-amber-200 border border-amber-400/60 flex items-center justify-center cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={nextSlide}
-                      aria-label="Next hero image"
-                      className="w-7 h-7 rounded-full bg-black/60 text-amber-200 border border-amber-400/60 flex items-center justify-center cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Mobile-Safe Slider Bar */}
-        <div className="bg-[#4A0508] text-amber-100 border-t-2 border-amber-400/80 px-2 sm:px-6 py-2.5 w-full overflow-hidden">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={prevSlide}
-              aria-label="Previous slide"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#7A0C12] hover:bg-amber-500 hover:text-[#3B0407] border border-amber-400/60 flex items-center justify-center shrink-0 transition cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-
-            <div className="flex-1 min-w-0 text-center px-1">
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="inline-block text-[10px] font-bold bg-amber-400 text-[#3B0407] px-2 py-0.5 rounded-full">
-                  {activeSlide.badge}
-                </span>
-                <span className="text-xs sm:text-sm md:text-base font-extrabold text-amber-200">
-                  {activeSlide.title}
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-amber-100/90 mt-0.5 leading-snug">
-                {activeSlide.subtitle}
-              </p>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-1.5">
-              {slides.map((s, i) => (
-                <button
-                  key={s.title}
-                  type="button"
-                  onClick={() => {
-                    setAutoSlide(false);
-                    setSlideIdx(i);
-                  }}
-                  aria-label={`Slide ${i + 1}`}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    i === slideIdx
-                      ? "w-6 bg-amber-400"
-                      : "w-2 bg-amber-200/40 hover:bg-amber-200/70"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Next slide"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#7A0C12] hover:bg-amber-500 hover:text-[#3B0407] border border-amber-400/60 flex items-center justify-center shrink-0 transition cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+        <div className="relative z-10 bg-[#4A0508]/95 text-amber-100 border-t-2 border-amber-400/80 px-3 sm:px-6 py-2.5">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-center text-xs sm:text-sm font-bold">
+            <span className="text-amber-200">
+              {lang === "hi"
+                ? "संगीतमय श्रीमद्भागवत कथा महोत्सव"
+                : "Musical Shrimad Bhagwat Katha"}
+            </span>
+            <span className="hidden sm:inline text-amber-400/70">•</span>
+            <span className="text-amber-100/90">
+              {lang === "hi"
+                ? "महामृत्युंजय जाप, नवग्रह हवन एवं वास्तु परामर्श"
+                : "Mahamrityunjaya Jaap, Navagraha Havan & Vastu"}
+            </span>
           </div>
         </div>
       </section>
@@ -743,7 +628,6 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left: Pandit Ji Photo + Intro */}
             <div className="lg:col-span-5 space-y-4">
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 bg-[#3B0407]/85 p-4 rounded-2xl border-2 border-amber-400/70 shadow-xl">
                 <div className="w-36 sm:w-40 aspect-[4/5] rounded-xl overflow-hidden border-2 border-amber-400 shrink-0 bg-[#5A080C]">
@@ -787,7 +671,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Middle: Clickable Checkmark Points */}
             <div className="lg:col-span-4 space-y-2.5">
               {points.map((pt) => {
                 const isOpen = activePointId === pt.id;
@@ -831,7 +714,6 @@ export default function HomePage() {
               })}
             </div>
 
-            {/* Right: Summary Card */}
             <div className="lg:col-span-3 bg-[#FFF8E7] text-[#4A0508] rounded-2xl p-5 border-2 border-amber-400 text-center shadow-xl space-y-2">
               <div className="w-12 h-12 mx-auto rounded-full bg-[#7A0C12] text-amber-300 border-2 border-amber-500 flex items-center justify-center text-2xl font-bold">
                 ॐ
@@ -864,7 +746,6 @@ export default function HomePage() {
           }
         />
 
-        {/* Interactive Havan Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {havanTiers.map((tier) => {
             const isSelected = selectedHavan?.id === tier.id;
@@ -909,7 +790,6 @@ export default function HomePage() {
           })}
         </div>
 
-        {/* Detailed Havan Drawer */}
         {selectedHavan && (
           <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -927,8 +807,7 @@ export default function HomePage() {
                   {lang === "hi"
                     ? selectedHavan.dakshinaHi
                     : selectedHavan.dakshinaEn}{" "}
-                  •{" "}
-                  <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
+                  • <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
                   {lang === "hi"
                     ? selectedHavan.durationHi
                     : selectedHavan.durationEn}
@@ -995,7 +874,6 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Dosha Interactive Grid + Dedicated Katha Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <div className="lg:col-span-8 rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
