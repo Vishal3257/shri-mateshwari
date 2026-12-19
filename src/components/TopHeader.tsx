@@ -76,7 +76,7 @@ export default function TopHeader() {
                   : "text-amber-100 hover:text-white"
               }`}
             >
-              English
+              Eng
             </button>
           </div>
         </div>
