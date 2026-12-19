@@ -18,6 +18,7 @@ export default function TopHeader() {
   const { lang, setLang } = useLanguage();
   const t = siteContent[lang];
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   const whatsappUrl =
     `https://wa.me/${t.whatsappNumber}?text=` +
@@ -42,9 +43,18 @@ export default function TopHeader() {
             href="/"
             className="flex items-center gap-2 sm:gap-3 text-left min-w-0 flex-1"
           >
-            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-full bg-[#7A0C12] text-amber-300 border-2 border-amber-500 flex items-center justify-center text-base sm:text-2xl font-bold shrink-0">
-              ॐ
-            </div>
+            {logoError ? (
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#7A0C12] text-amber-300 border-2 border-amber-500 flex items-center justify-center text-base sm:text-2xl font-bold shrink-0">
+                ॐ
+              </div>
+            ) : (
+              <img
+                src="/images/logo.jpg"
+                alt={t.brandName}
+                onError={() => setLogoError(true)}
+                className="w-9 h-9 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-amber-500 shrink-0 bg-[#4A0508]"
+              />
+            )}
             <div className="min-w-0">
               <h1 className="text-[13px] sm:text-2xl font-extrabold text-[#6E0D12] leading-tight truncate">
                 {t.brandName}
