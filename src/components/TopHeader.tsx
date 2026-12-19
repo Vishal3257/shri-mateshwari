@@ -99,7 +99,7 @@ export default function TopHeader() {
             ))}
           </ul>
 
-          {/* Mobile Right Controls: Icon-Only Call + Real WhatsApp Icon + Menu */}
+          {/* Mobile Right Controls: Icon-Only Call + WhatsApp + Hamburger */}
           <div className="flex md:hidden items-center justify-end gap-2 ml-auto">
             <a
               href={`tel:${t.phones[0].replace(/\s+/g, "")}`}
@@ -122,14 +122,11 @@ export default function TopHeader() {
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="inline-flex items-center gap-1 bg-[#4A0508] text-amber-200 px-2.5 h-8 rounded-md border border-amber-400/60 hover:bg-[#6E0D12] cursor-pointer"
+              className="w-8 h-8 rounded-md bg-[#4A0508] text-amber-200 flex items-center justify-center border border-amber-400/60 hover:bg-[#6E0D12] cursor-pointer"
               aria-label="Toggle Menu"
               aria-expanded={menuOpen}
             >
               {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              <span className="text-[11px] font-bold">
-                {lang === "hi" ? "मेनू" : "Menu"}
-              </span>
             </button>
           </div>
         </div>
