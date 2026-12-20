@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Phone,
@@ -24,6 +24,15 @@ import { siteContent } from "@/data/content";
 import { havanTiers, doshaRemedies } from "@/data/posterCatalog";
 import TrustStrip from "@/components/TrustStrip";
 import Footer from "@/components/Footer";
+
+type BookingCategory = "katha" | "havan" | "jyotish" | "dosha";
+
+const bookingCategories: { id: BookingCategory; hi: string; en: string }[] = [
+  { id: "katha", hi: "कथा", en: "Katha" },
+  { id: "havan", hi: "हवन", en: "Havan" },
+  { id: "jyotish", hi: "ज्योतिष / वास्तु", en: "Jyotish / Vastu" },
+  { id: "dosha", hi: "दोष निवारण", en: "Dosha" },
+];
 
 const kathaOptions = {
   hi: [
@@ -72,23 +81,95 @@ const travelRoutes = [
   },
 ];
 
+function getDefaultService(cat: BookingCategory, lang: "hi" | "en") {
+  if (cat === "katha") return kathaOptions[lang][0];
+  if (cat === "havan") {
+    const tier = havanTiers[0];
+    return lang === "hi"
+      ? `${tier.nameHi} (${tier.dakshinaHi})`
+      : `${tier.nameEn} (${tier.dakshinaEn})`;
+  }
+  if (cat === "jyotish") {
+    return lang === "hi"
+      ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
+      : "Astrology & Kundli Consultation";
+  }
+  return lang === "hi" ? doshaRemedies[0].titleHi : doshaRemedies[0].titleEn;
+}
+
 export default function ContactPage() {
   const { lang } = useLanguage();
   const t = siteContent[lang];
 
   const [copiedPhone, setCopiedPhone] = useState<string | null>(null);
+  const [category, setCategory] = useState<BookingCategory>("katha");
   const [form, setForm] = useState({
     name: "",
     phone: "",
     gotra: "",
     state: "राजस्थान",
     city: "",
-    service:
-      lang === "hi"
-        ? "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)"
-        : "Shrimad Bhagwat Katha (Disha Tiwari Shastri)",
+    service: getDefaultService("katha", "hi"),
     notes: "",
   });
+
+  const serviceChoices = useMemo(() => {
+    if (category === "katha") {
+      return kathaOptions[lang].map((label) => ({ value: label, label }));
+    }
+    if (category === "havan") {
+      return havanTiers.map((tier) => {
+        const label =
+          lang === "hi"
+            ? `${tier.nameHi} (${tier.dakshinaHi})`
+            : `${tier.nameEn} (${tier.dakshinaEn})`;
+        return { value: label, label };
+      });
+    }
+    if (category === "jyotish") {
+      return lang === "hi"
+        ? [
+            {
+              value: "ज्योतिष एवं जन्मपत्रिका परामर्श",
+              label: "ज्योतिष एवं जन्मपत्रिका",
+            },
+            {
+              value: "विवाह एवं कुंडली मिलान",
+              label: "विवाह एवं कुंडली मिलान",
+            },
+            {
+              value: "वास्तु शास्त्र एवं गृह प्रवेश",
+              label: "वास्तु एवं गृह प्रवेश",
+            },
+          ]
+        : [
+            {
+              value: "Astrology & Kundli Consultation",
+              label: "Astrology & Kundli",
+            },
+            {
+              value: "Marriage & Kundli Matching",
+              label: "Marriage & Kundli Matching",
+            },
+            {
+              value: "Vastu Shastra & Griha Pravesh",
+              label: "Vastu & Griha Pravesh",
+            },
+          ];
+    }
+    return doshaRemedies.map((d) => {
+      const label = lang === "hi" ? d.titleHi : d.titleEn;
+      return { value: label, label };
+    });
+  }, [category, lang]);
+
+  const handleCategoryChange = (nextCat: BookingCategory) => {
+    setCategory(nextCat);
+    setForm((prev) => ({
+      ...prev,
+      service: getDefaultService(nextCat, lang),
+    }));
+  };
 
   const whatsappBase = `https://wa.me/${t.whatsappNumber}?text=`;
 
@@ -213,7 +294,9 @@ export default function ContactPage() {
           <section className="lg:col-span-7 rounded-3xl bg-[#FFFDF8] border-2 border-amber-500 p-6 sm:p-8 shadow-xl space-y-5">
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase text-amber-800">
-                {lang === "hi" ? "संकल्प व तिथि अनुरोध" : "SANKALPA & DATE REQUEST"}
+                {lang === "hi"
+                  ? "संकल्प व तिथि अनुरोध"
+                  : "SANKALPA & DATE REQUEST"}
               </span>
               <h2 className="text-2xl font-extrabold text-[#6E0D12]">
                 {lang === "hi"
@@ -268,100 +351,40 @@ export default function ContactPage() {
                 />
               </div>
 
-              <select
-                value={form.service}
-                onChange={(e) => setForm({ ...form, service: e.target.value })}
-                className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm"
-              >
-                <optgroup
-                  label={
-                    lang === "hi"
-                      ? "भागवत कथा एवं मंच"
-                      : "Bhagwat Katha & Stage"
-                  }
+              {/* 2-STEP SYSTEMATIC SERVICE SELECTOR */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {bookingCategories.map((cat) => {
+                    const active = category === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => handleCategoryChange(cat.id)}
+                        className={`rounded-xl py-2 px-3 text-xs font-extrabold border transition cursor-pointer ${
+                          active
+                            ? "bg-[#6E0D12] text-amber-200 border-amber-400 shadow-sm"
+                            : "bg-[#FFF8E7] text-[#4A0508] border-amber-300 hover:border-[#6E0D12]"
+                        }`}
+                      >
+                        {lang === "hi" ? cat.hi : cat.en}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <select
+                  value={form.service}
+                  onChange={(e) => setForm({ ...form, service: e.target.value })}
+                  className="w-full rounded-xl border border-amber-400 bg-[#FFF8E7] px-3.5 py-2.5 text-sm text-[#3B0407]"
                 >
-                  {kathaOptions[lang].map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
+                  {serviceChoices.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
                     </option>
                   ))}
-                </optgroup>
-
-                <optgroup
-                  label={
-                    lang === "hi" ? "हवन अनुष्ठान वर्ग" : "Havan Anushthan Tiers"
-                  }
-                >
-                  {havanTiers.map((tier) => {
-                    const val =
-                      lang === "hi"
-                        ? `${tier.nameHi} (${tier.dakshinaHi})`
-                        : `${tier.nameEn} (${tier.dakshinaEn})`;
-                    return (
-                      <option key={tier.id} value={val}>
-                        {val}
-                      </option>
-                    );
-                  })}
-                </optgroup>
-
-                <optgroup
-                  label={
-                    lang === "hi"
-                      ? "ज्योतिष, कुंडली एवं वास्तु"
-                      : "Jyotish, Kundli & Vastu"
-                  }
-                >
-                  <option
-                    value={
-                      lang === "hi"
-                        ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
-                        : "Astrology & Kundli Consultation"
-                    }
-                  >
-                    {lang === "hi"
-                      ? "ज्योतिष एवं जन्मपत्रिका परामर्श"
-                      : "Astrology & Kundli Consultation"}
-                  </option>
-                  <option
-                    value={
-                      lang === "hi"
-                        ? "विवाह एवं कुंडली मिलान"
-                        : "Marriage & Kundli Matching"
-                    }
-                  >
-                    {lang === "hi"
-                      ? "विवाह एवं कुंडली मिलान"
-                      : "Marriage & Kundli Matching"}
-                  </option>
-                  <option
-                    value={
-                      lang === "hi"
-                        ? "वास्तु शास्त्र एवं गृह प्रवेश"
-                        : "Vastu Shastra & Griha Pravesh"
-                    }
-                  >
-                    {lang === "hi"
-                      ? "वास्तु शास्त्र एवं गृह प्रवेश"
-                      : "Vastu Shastra & Griha Pravesh"}
-                  </option>
-                </optgroup>
-
-                <optgroup
-                  label={
-                    lang === "hi" ? "समस्त दोष निवारण" : "Dosha Nivaran Remedies"
-                  }
-                >
-                  {doshaRemedies.map((d) => {
-                    const val = lang === "hi" ? d.titleHi : d.titleEn;
-                    return (
-                      <option key={d.num} value={val}>
-                        {val}
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              </select>
+                </select>
+              </div>
 
               <textarea
                 rows={3}
