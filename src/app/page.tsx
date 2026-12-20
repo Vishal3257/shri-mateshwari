@@ -752,8 +752,23 @@ export default function HomePage() {
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-6 sm:p-7 shadow-xl flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl flex flex-col justify-between gap-4">
               <div className="space-y-3">
+                <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border-2 border-amber-300/80 bg-[#2B0204] shadow-md">
+                  <img
+                    src="/images/gallery/baglamukhi-mandir.jpg"
+                    alt={
+                      lang === "hi"
+                        ? "माँ बगलामुखी मंदिर, नलखेड़ा"
+                        : "Maa Baglamukhi Mandir, Nalkheda"
+                    }
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/logo.jpg";
+                    }}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                  />
+                </div>
+
                 <h3 className="text-lg sm:text-xl font-extrabold text-amber-200">
                   {lang === "hi"
                     ? "मंदिर कहाँ स्थित है व यहाँ पूजा का कारण"
@@ -764,7 +779,7 @@ export default function HomePage() {
                     ? "लखुंदर नदी के तट पर स्थित माँ बगलामुखी (पीतांबरा) मंदिर नलखेड़ा (मध्य प्रदेश) का प्रमुख शक्तिपीठ है। पिड़ावा कार्यालय से लगभग 35–45 किमी (करीब 1 घंटे का सड़क मार्ग) की दूरी पर स्थित इस धाम में श्रद्धालु विशेष संकल्प, हवन व जाप के लिए आते हैं।"
                     : "Located along the Lakhundar river in Nalkheda (Madhya Pradesh), Maa Baglamukhi Mandir is roughly 35–45 km (~1 hr by road) from Pidawa, where devotees gather for sankalpa, Havan, and jaap."}
                 </p>
-                <div className="space-y-1.5 pt-1 text-xs sm:text-sm text-amber-100">
+                <div className="space-y-1 pt-1 text-xs sm:text-sm text-amber-100">
                   <p>
                     <strong className="text-amber-300">
                       {lang === "hi" ? "कार्यालय:" : "Office:"}
@@ -780,7 +795,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2.5 pt-1">
                 <Link
                   href="/contact"
                   className="inline-flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-300 text-[#3B0407] text-xs sm:text-sm font-extrabold px-5 py-2.5 transition"
