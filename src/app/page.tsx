@@ -255,6 +255,41 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   ],
 };
 
+const mandirReasons = [
+  {
+    titleHi: "शत्रु बाधा एवं विवाद शांति",
+    titleEn: "Protection from Obstacles & Disputes",
+    descHi:
+      "न्यायालय, व्यापारिक विरोध या अनावश्यक बाधाओं में मानसिक बल और अनुकूल परिणाम हेतु माँ पीतांबरा हवन।",
+    descEn:
+      "Traditionally performed for mental strength and resolution during prolonged disputes or obstacles.",
+  },
+  {
+    titleHi: "व्यापार, करियर व उन्नति",
+    titleEn: "Career & Business Stability",
+    descHi:
+      "निरंतर अड़चनों, आर्थिक उतार-चढ़ाव और निर्णय क्षमता की कमी में नवग्रह व बगलामुखी जाप अनुष्ठान।",
+    descEn:
+      "Sought to support focus, steady growth, and clarity amid business or career hurdles.",
+  },
+  {
+    titleHi: "रोग, कष्ट एवं गृह शांति",
+    titleEn: "Peace, Health & Family Harmony",
+    descHi:
+      "घर के वातावरण की शुद्धि, नकारात्मक ऊर्जा की शांति और पारिवारिक सुख-समृद्धि के लिए वैदिक हवन।",
+    descEn:
+      "Vedic Havan aimed at calming household discord and promoting well-being.",
+  },
+  {
+    titleHi: "प्रमुख हवन एवं अनुष्ठान",
+    titleEn: "Key Havan Formats",
+    descHi:
+      "सामान्य (₹2450), विशेष (₹5600) व महाविशेष (₹11500) बगलामुखी हवन तथा संकल्प अनुसार स्पेशल लाल मिर्च हवन (₹21000)।",
+    descEn:
+      "Samanya, Vishesh, and Mahavishesh Havans along with Lal Mirch Havan and mantra anushthan.",
+  },
+];
+
 const kathaOptions = {
   hi: [
     "श्रीमद्भागवत कथा (दिशा तिवारी शास्त्री)",
@@ -373,7 +408,7 @@ export default function HomePage() {
     servicesData.hi[0].id
   );
   const [selectedHavan, setSelectedHavan] = useState<HavanTier | null>(
-    havanTiers[0]
+    havanTiers[havanTiers.length - 1] ?? havanTiers[0]
   );
   const [selectedDoshaNum, setSelectedDoshaNum] = useState<number>(1);
   const [activePointId, setActivePointId] = useState<string | null>("exp");
@@ -702,10 +737,257 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. SERVICES + PREMIUM HAVAN TIERS + DOSHA NIVARAN */}
+      {/* 3. MAA BAGLAMUKHI MANDIR, LOCATION & PUJA SIGNIFICANCE */}
+      <section
+        id="baglamukhi-section"
+        className="w-full bg-[#FFF8E7] py-10 sm:py-14 px-3 sm:px-4 border-b-2 border-amber-400/70"
+      >
+        <div className="max-w-7xl mx-auto space-y-7">
+          <OrnateHeading
+            title={
+              lang === "hi"
+                ? "माँ बगलामुखी मंदिर व पूजा का महत्व"
+                : "Maa Baglamukhi Mandir & Puja Significance"
+            }
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#4A0508] via-[#6E0D12] to-[#3B0407] text-amber-50 border-2 border-amber-400 p-6 sm:p-7 shadow-xl flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <h3 className="text-lg sm:text-xl font-extrabold text-amber-200">
+                  {lang === "hi"
+                    ? "मंदिर कहाँ स्थित है व यहाँ पूजा का कारण"
+                    : "Mandir Location & Why Puja Is Done"}
+                </h3>
+                <p className="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
+                  {lang === "hi"
+                    ? "लखुंदर नदी के तट पर स्थित माँ बगलामुखी (पीतांबरा) मंदिर नलखेड़ा (मध्य प्रदेश) का प्रमुख शक्तिपीठ है। पिड़ावा कार्यालय से लगभग 35–45 किमी (करीब 1 घंटे का सड़क मार्ग) की दूरी पर स्थित इस धाम में श्रद्धालु विशेष संकल्प, हवन व जाप के लिए आते हैं।"
+                    : "Located along the Lakhundar river in Nalkheda (Madhya Pradesh), Maa Baglamukhi Mandir is roughly 35–45 km (~1 hr by road) from Pidawa, where devotees gather for sankalpa, Havan, and jaap."}
+                </p>
+                <div className="space-y-1.5 pt-1 text-xs sm:text-sm text-amber-100">
+                  <p>
+                    <strong className="text-amber-300">
+                      {lang === "hi" ? "कार्यालय:" : "Office:"}
+                    </strong>{" "}
+                    {t.address}
+                  </p>
+                  <p>
+                    <strong className="text-amber-300">
+                      {lang === "hi" ? "समय:" : "Hours:"}
+                    </strong>{" "}
+                    7:00 AM – 9:00 PM
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-300 text-[#3B0407] text-xs sm:text-sm font-extrabold px-5 py-2.5 transition"
+                >
+                  {lang === "hi" ? "मैप व रास्ता देखें" : "Map & Directions"}
+                </Link>
+                <a
+                  href="#havan-section"
+                  className="inline-flex items-center justify-center rounded-full bg-[#2B0204] hover:bg-black/60 text-amber-200 border border-amber-400/70 text-xs sm:text-sm font-extrabold px-5 py-2.5 transition"
+                >
+                  {lang === "hi" ? "हवन पैकेज देखें" : "View Havan Tiers"}
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {mandirReasons.map((item) => (
+                <div
+                  key={item.titleEn}
+                  className="rounded-2xl bg-[#FFFDF8] border-2 border-amber-400/80 hover:border-[#6E0D12] p-5 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 space-y-2"
+                >
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#6E0D12]">
+                    {lang === "hi" ? item.titleHi : item.titleEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#4A0508] leading-relaxed">
+                    {lang === "hi" ? item.descHi : item.descEn}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. PREMIUM HAVAN TIERS (MOVED RIGHT AFTER MANDIR) */}
+      <section
+        id="havan-section"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-5"
+      >
+        <OrnateHeading
+          title={
+            lang === "hi"
+              ? "माँ बगलामुखी हवन एवं पूजन पैकेज"
+              : "Maa Baglamukhi Havan Packages"
+          }
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {havanTiers.map((tier, index) => {
+            const isSelected = selectedHavan?.id === tier.id;
+            return (
+              <button
+                key={tier.id}
+                type="button"
+                onClick={() => {
+                  setAutoCycleHavan(false);
+                  setSelectedHavan(tier);
+                }}
+                aria-expanded={isSelected}
+                className={`group relative text-left rounded-2xl p-5 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3 overflow-hidden ${
+                  isSelected
+                    ? "bg-gradient-to-b from-[#5A080C] to-[#3B0407] text-amber-50 border-2 border-amber-300 shadow-2xl -translate-y-1.5"
+                    : "bg-gradient-to-b from-[#FFFDF9] to-[#FFF2D4] text-[#3B0407] border-2 border-amber-500/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#6E0D12]"
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        isSelected
+                          ? "bg-amber-400 text-[#3B0407]"
+                          : "bg-[#6E0D12] text-amber-200"
+                      }`}
+                    >
+                      0{index + 1} •{" "}
+                      {lang === "hi" ? tier.durationHi : tier.durationEn}
+                    </span>
+                    <Flame
+                      className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-125 ${
+                        isSelected ? "text-amber-300" : "text-amber-600"
+                      }`}
+                    />
+                  </div>
+                  <h3
+                    className={`text-base sm:text-lg font-extrabold leading-snug ${
+                      isSelected ? "text-amber-200" : "text-[#6E0D12]"
+                    }`}
+                  >
+                    {lang === "hi" ? tier.nameHi : tier.nameEn}
+                  </h3>
+                  <p
+                    className={`text-lg font-extrabold ${
+                      isSelected ? "text-amber-300" : "text-[#4A0508]"
+                    }`}
+                  >
+                    {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
+                  </p>
+                  <p
+                    className={`text-xs leading-relaxed ${
+                      isSelected ? "text-amber-100/90" : "text-[#4A0508]/90"
+                    }`}
+                  >
+                    {lang === "hi" ? tier.summaryHi : tier.summaryEn}
+                  </p>
+                </div>
+                <span
+                  className={`text-xs font-extrabold inline-flex items-center gap-1 pt-1 ${
+                    isSelected ? "text-amber-300" : "text-[#6E0D12]"
+                  }`}
+                >
+                  {lang === "hi" ? "विधि व विवरण देखें" : "View ritual details"}
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedHavan && (
+          <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold uppercase text-amber-300">
+                  {lang === "hi"
+                    ? "चयनित हवन का पूर्ण विवरण"
+                    : "Selected Havan Breakdown"}
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
+                  {lang === "hi" ? selectedHavan.nameHi : selectedHavan.nameEn}
+                </h3>
+                <p className="text-xs sm:text-sm text-amber-100">
+                  <strong>{lang === "hi" ? "दक्षिणा:" : "Offering:"}</strong>{" "}
+                  {lang === "hi"
+                    ? selectedHavan.dakshinaHi
+                    : selectedHavan.dakshinaEn}{" "}
+                  • <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
+                  {lang === "hi"
+                    ? selectedHavan.durationHi
+                    : selectedHavan.durationEn}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoCycleHavan(false);
+                  setSelectedHavan(null);
+                }}
+                aria-label="Close havan details"
+                className="w-8 h-8 rounded-full bg-[#3B0407] border border-amber-400/60 flex items-center justify-center text-amber-200 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              {(lang === "hi"
+                ? selectedHavan.vidhiHi
+                : selectedHavan.vidhiEn
+              ).map((point) => (
+                <div
+                  key={point}
+                  className="rounded-xl bg-[#3B0407]/85 border border-amber-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>{point}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-xs font-bold text-amber-200">
+                {lang === "hi"
+                  ? selectedHavan.idealForHi
+                  : selectedHavan.idealForEn}
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={havanWhatsappUrl(selectedHavan)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full transition"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>
+                    {lang === "hi" ? "WhatsApp पर बुक करें" : "Book on WhatsApp"}
+                  </span>
+                </a>
+                <Link
+                  href={`/services#${selectedHavan.id}`}
+                  className="inline-flex items-center gap-1.5 bg-amber-400 text-[#3B0407] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full hover:brightness-105 transition"
+                >
+                  <span>
+                    {lang === "hi" ? "सेवा पेज पर देखें" : "View on Services"}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 5. SERVICES + DOSHA NIVARAN */}
       <section
         id="services-section"
-        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-8"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-8 border-t-2 border-amber-400/60"
       >
         <div>
           <div className="mb-7">
@@ -828,170 +1110,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Premium Havan Cards */}
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {havanTiers.map((tier, index) => {
-              const isSelected = selectedHavan?.id === tier.id;
-              return (
-                <button
-                  key={tier.id}
-                  type="button"
-                  onClick={() => {
-                    setAutoCycleHavan(false);
-                    setSelectedHavan(tier);
-                  }}
-                  aria-expanded={isSelected}
-                  className={`group relative text-left rounded-2xl p-5 transition-all duration-300 cursor-pointer flex flex-col justify-between gap-3 overflow-hidden ${
-                    isSelected
-                      ? "bg-gradient-to-b from-[#5A080C] to-[#3B0407] text-amber-50 border-2 border-amber-300 shadow-2xl -translate-y-1.5"
-                      : "bg-gradient-to-b from-[#FFFDF9] to-[#FFF2D4] text-[#3B0407] border-2 border-amber-500/80 shadow-md hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#6E0D12]"
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                          isSelected
-                            ? "bg-amber-400 text-[#3B0407]"
-                            : "bg-[#6E0D12] text-amber-200"
-                        }`}
-                      >
-                        0{index + 1} •{" "}
-                        {lang === "hi" ? tier.durationHi : tier.durationEn}
-                      </span>
-                      <Flame
-                        className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-125 ${
-                          isSelected ? "text-amber-300" : "text-amber-600"
-                        }`}
-                      />
-                    </div>
-                    <h3
-                      className={`text-base sm:text-lg font-extrabold leading-snug ${
-                        isSelected ? "text-amber-200" : "text-[#6E0D12]"
-                      }`}
-                    >
-                      {lang === "hi" ? tier.nameHi : tier.nameEn}
-                    </h3>
-                    <p
-                      className={`text-lg font-extrabold ${
-                        isSelected ? "text-amber-300" : "text-[#4A0508]"
-                      }`}
-                    >
-                      {lang === "hi" ? tier.dakshinaHi : tier.dakshinaEn}
-                    </p>
-                    <p
-                      className={`text-xs leading-relaxed ${
-                        isSelected ? "text-amber-100/90" : "text-[#4A0508]/90"
-                      }`}
-                    >
-                      {lang === "hi" ? tier.summaryHi : tier.summaryEn}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-xs font-extrabold inline-flex items-center gap-1 pt-1 ${
-                      isSelected ? "text-amber-300" : "text-[#6E0D12]"
-                    }`}
-                  >
-                    {lang === "hi"
-                      ? "विधि व विवरण देखें"
-                      : "View ritual details"}
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {selectedHavan && (
-            <div className="rounded-2xl bg-gradient-to-r from-[#4A0508] via-[#6E0D12] to-[#4A0508] text-amber-50 border-2 border-amber-400 p-5 sm:p-6 shadow-xl space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold uppercase text-amber-300">
-                    {lang === "hi"
-                      ? "चयनित हवन का पूर्ण विवरण"
-                      : "Selected Havan Breakdown"}
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-amber-200">
-                    {lang === "hi"
-                      ? selectedHavan.nameHi
-                      : selectedHavan.nameEn}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-amber-100">
-                    <strong>{lang === "hi" ? "दक्षिणा:" : "Offering:"}</strong>{" "}
-                    {lang === "hi"
-                      ? selectedHavan.dakshinaHi
-                      : selectedHavan.dakshinaEn}{" "}
-                    • <strong>{lang === "hi" ? "समय:" : "Time:"}</strong>{" "}
-                    {lang === "hi"
-                      ? selectedHavan.durationHi
-                      : selectedHavan.durationEn}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAutoCycleHavan(false);
-                    setSelectedHavan(null);
-                  }}
-                  aria-label="Close havan details"
-                  className="w-8 h-8 rounded-full bg-[#3B0407] border border-amber-400/60 flex items-center justify-center text-amber-200 hover:bg-amber-400 hover:text-[#3B0407] transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                {(lang === "hi"
-                  ? selectedHavan.vidhiHi
-                  : selectedHavan.vidhiEn
-                ).map((point) => (
-                  <div
-                    key={point}
-                    className="rounded-xl bg-[#3B0407]/85 border border-amber-400/40 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2"
-                  >
-                    <Sparkles className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                    <span>{point}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-xs font-bold text-amber-200">
-                  {lang === "hi"
-                    ? selectedHavan.idealForHi
-                    : selectedHavan.idealForEn}
-                </p>
-                <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={havanWhatsappUrl(selectedHavan)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs sm:text-sm px-5 py-2 rounded-full transition"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>
-                      {lang === "hi"
-                        ? "WhatsApp पर बुक करें"
-                        : "Book on WhatsApp"}
-                    </span>
-                  </a>
-                  <Link
-                    href={`/services#${selectedHavan.id}`}
-                    className="inline-flex items-center gap-1.5 bg-amber-400 text-[#3B0407] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full hover:brightness-105 transition"
-                  >
-                    <span>
-                      {lang === "hi" ? "सेवा पेज पर देखें" : "View on Services"}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* Dosha Nivaran */}
         <div className="rounded-2xl bg-[#FFF2D4] border-2 border-amber-500 p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1060,7 +1178,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. BHAGWAT KATHA (DISHA TIWARI SHASTRI ONLY) */}
+      {/* 6. BHAGWAT KATHA (DISHA TIWARI SHASTRI ONLY) */}
       <section
         id="katha-section"
         className="bg-gradient-to-r from-[#3B0407] via-[#6E0D12] to-[#3B0407] text-amber-50 py-10 sm:py-14 px-3 sm:px-4 border-y-4 border-amber-500"
@@ -1163,7 +1281,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. VASTU SECTION */}
+      {/* 7. VASTU SECTION */}
       <section
         id="vastu-section"
         className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full space-y-6"
@@ -1234,7 +1352,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. GALLERY SECTION (ZERO CROP + HOVER SHIMMER + LIGHTBOX) */}
+      {/* 8. GALLERY SECTION (ZERO CROP + HOVER SHIMMER + LIGHTBOX) */}
       <section
         id="gallery-section"
         className="bg-[#FFF2D4] border-y-2 border-amber-400/80 py-10 sm:py-14 px-3 sm:px-4"
@@ -1349,7 +1467,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 7. CONTACT & DEVOTEE REVIEWS */}
+      {/* 9. CONTACT & DEVOTEE REVIEWS */}
       <section
         id="contact-section"
         className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-14 w-full grid grid-cols-1 lg:grid-cols-12 gap-7 items-start"
