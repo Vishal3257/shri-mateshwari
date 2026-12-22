@@ -92,6 +92,17 @@ const galleryItems: GalleryItem[] = [
     noteHi: "पंचांग गणना, कुंडली मिलान व उपाय",
     noteEn: "Panchang calculations & Kundli guidance",
   },
+
+  {
+    id: "baglamukhi-havan-samagri",
+    category: "pooja",
+    src: "/images/gallery/baglamukhi-havan-samagri.jpg",
+    fallback: "/images/services/pooja.jpg",
+    titleHi: "बगलामुखी हवन सामग्री",
+    titleEn: "Baglamukhi Havan Samagri",
+    noteHi: "हवन कुंड, औषधियाँ व संकल्पित पूजन व्यवस्था",
+    noteEn: "Havan kund, sacred herbs & sankalpa setup",
+  },
   {
     id: "vastu-yantra",
     category: "vastu",
