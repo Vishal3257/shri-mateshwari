@@ -177,8 +177,8 @@ export default function ServicesPage() {
                 <Flame className="w-3.5 h-3.5 text-amber-300" />
                 <span>
                   {lang === "hi"
-                    ? "पिड़ावा, राजस्थान • 15+ वर्ष वैदिक परंपरा"
-                    : "Pidawa, Rajasthan • 15+ Years Vedic Tradition"}
+                    ? "पिड़ावा, राजस्थान • 25+ वर्ष वैदिक परंपरा"
+                    : "Pidawa, Rajasthan • 25+ Years Vedic Tradition"}
                 </span>
               </div>
 

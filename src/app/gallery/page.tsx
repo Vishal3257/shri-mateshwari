@@ -69,8 +69,8 @@ const galleryItems: GalleryItem[] = [
     fallback: "/images/logo.jpg",
     titleHi: "आचार्य वशिष्ठ संजयनिवास तिवारी",
     titleEn: "Acharya Vashishtha Sanjayniwas Tiwari",
-    noteHi: "नगरपुरोहित • 15+ वर्ष वैदिक अनुभव",
-    noteEn: "Nagar Purohit • 15+ Years Experience",
+    noteHi: "नगरपुरोहित • 25+ वर्ष वैदिक अनुभव",
+    noteEn: "Nagar Purohit • 25+ Years Experience",
   },
   {
     id: "pooja-thali",

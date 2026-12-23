@@ -205,10 +205,10 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   hi: [
     {
       id: "exp",
-      title: "15+ वर्ष का अनुभव एवं परंपरा",
+      title: "25+ वर्ष का अनुभव एवं परंपरा",
       shortNote: "पीढ़ीगत वैदिक ज्ञान व क्षेत्र का अनुभव",
       detail:
-        "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी 15+ वर्षों से राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।",
+        "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी 25+ वर्षों से राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।",
     },
     {
       id: "vedic",
@@ -235,10 +235,10 @@ const aboutPointsData: Record<"hi" | "en", AboutPointItem[]> = {
   en: [
     {
       id: "exp",
-      title: "15+ Years Experience & Lineage",
+      title: "25+ Years Experience & Lineage",
       shortNote: "Generational Vedic lineage & regional practice",
       detail:
-        "Continuing the tradition of Late Pandit Shri Ramniwas Tiwari, Acharya Ji leads Katha, Pooja, and astrology guidance for 15+ years.",
+        "Continuing the tradition of Late Pandit Shri Ramniwas Tiwari, Acharya Ji leads Katha, Pooja, and astrology guidance for 25+ years.",
     },
     {
       id: "vedic",
@@ -619,8 +619,8 @@ export default function HomePage() {
               <Award className="w-3.5 h-3.5 text-amber-300" />
               <span>
                 {lang === "hi"
-                  ? "15+ वर्ष का अनुभव • पिड़ावा, राजस्थान"
-                  : "15+ Years Experience • Pidawa, Rajasthan"}
+                  ? "25+ वर्ष का अनुभव • पिड़ावा, राजस्थान"
+                  : "25+ Years Experience • Pidawa, Rajasthan"}
               </span>
             </div>
 
@@ -739,8 +739,8 @@ export default function HomePage() {
                   </p>
                   <p>
                     {lang === "hi"
-                      ? "15+ वर्षों से अधिक समय से भागवत कथा, हवन अनुष्ठान, वास्तु शास्त्र व जन्मपत्रिका मार्गदर्शन में समर्पित।"
-                      : "Dedicated for 15+ years to Bhagwat Katha, Havan rituals, Vastu Shastra, and Kundli guidance."}
+                      ? "25+ वर्षों से अधिक समय से भागवत कथा, हवन अनुष्ठान, वास्तु शास्त्र व जन्मपत्रिका मार्गदर्शन में समर्पित।"
+                      : "Dedicated for 25+ years to Bhagwat Katha, Havan rituals, Vastu Shastra, and Kundli guidance."}
                   </p>
                   <Link
                     href="/about"

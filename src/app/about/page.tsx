@@ -51,14 +51,14 @@ export default function AboutPage() {
     whatsappBase +
     encodeURIComponent(
       lang === "hi"
-        ? "नमस्ते आचार्य जी, मुझे आपके 15+ वर्षों के अनुभव, परामर्श, हवन व कथा के बारे में जानकारी चाहिए।"
-        : "Namaste Acharya Ji, I would like to know more about your 15+ years of experience, consultation, Havan, and Katha."
+        ? "नमस्ते आचार्य जी, मुझे आपके 25+ वर्षों के अनुभव, परामर्श, हवन व कथा के बारे में जानकारी चाहिए।"
+        : "Namaste Acharya Ji, I would like to know more about your 25+ years of experience, consultation, Havan, and Katha."
     );
 
   const metrics = [
     {
       label: lang === "hi" ? "अनुभव" : "Experience",
-      value: "15+ Yr",
+      value: "25+ Yr",
       icon: Award,
     },
     {
@@ -83,16 +83,16 @@ export default function AboutPage() {
       id: "exp",
       title:
         lang === "hi"
-          ? "15+ वर्ष का अनुभव एवं परंपरा"
-          : "15+ Years Experience & Lineage",
+          ? "25+ वर्ष का अनुभव एवं परंपरा"
+          : "25+ Years Experience & Lineage",
       shortNote:
         lang === "hi"
           ? "पीढ़ीगत वैदिक ज्ञान व क्षेत्र का अनुभव"
           : "Generational Vedic knowledge & regional practice",
       detail:
         lang === "hi"
-          ? "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी 15+ वर्षों से राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।"
-          : "Continuing the tradition of Late Pt. Shri Ramniwas Tiwari, Acharya Ji has guided Katha, Pooja, and astrology for 15+ years.",
+          ? "पिता पंडित स्व. श्री रामनिवास तिवारी की परंपरा को आगे बढ़ाते हुए आचार्य जी 25+ वर्षों से राजस्थान व आसपास के क्षेत्रों में कथा, पूजन और ज्योतिष मार्गदर्शन प्रदान कर रहे हैं।"
+          : "Continuing the tradition of Late Pt. Shri Ramniwas Tiwari, Acharya Ji has guided Katha, Pooja, and astrology for 25+ years.",
     },
     {
       id: "vedic",
@@ -389,8 +389,8 @@ export default function AboutPage() {
               <Award className="w-3.5 h-3.5 text-amber-300" />
               <span>
                 {lang === "hi"
-                  ? "15+ वर्ष का वैदिक अनुभव • नगरपुरोहित"
-                  : "15+ Years Vedic Experience • Nagar Purohit"}
+                  ? "25+ वर्ष का वैदिक अनुभव • नगरपुरोहित"
+                  : "25+ Years Vedic Experience • Nagar Purohit"}
               </span>
             </div>
 
@@ -404,8 +404,8 @@ export default function AboutPage() {
 
             <p className="text-sm sm:text-base text-amber-100/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               {lang === "hi"
-                ? "श्री मातेश्वरी जनकल्याण ज्योतिष एवं वास्तु के माध्यम से 15+ वर्षों से शुद्ध संकल्प, वैदिक हवन अनुष्ठान, वास्तु परामर्श एवं संगीतमय कथाओं का मार्गदर्शन।"
-                : "15+ years of dedicated Vedic guidance, Havan rituals, Vastu consultation, and musical Kathas under Shri Mateshwari Jankalyan Jyotish & Vastu."}
+                ? "श्री मातेश्वरी जनकल्याण ज्योतिष एवं वास्तु के माध्यम से 25+ वर्षों से शुद्ध संकल्प, वैदिक हवन अनुष्ठान, वास्तु परामर्श एवं संगीतमय कथाओं का मार्गदर्शन।"
+                : "25+ years of dedicated Vedic guidance, Havan rituals, Vastu consultation, and musical Kathas under Shri Mateshwari Jankalyan Jyotish & Vastu."}
             </p>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-amber-200/90">
